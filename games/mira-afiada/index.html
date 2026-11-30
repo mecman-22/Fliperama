@@ -63,7 +63,31 @@
   .sw { width: 30px; height: 30px; border-radius: 8px; border: 3px solid var(--ink); cursor: pointer; }
   .sw.on { box-shadow: 0 0 0 3px var(--pink); }
   #prev { width: 150px; height: 150px; border-radius: 12px; border: 3px solid var(--ink); background: #1b1a22; }
+  .board { position: absolute; top: 72px; left: 8px; right: 8px; display: flex; justify-content: center; gap: 6px; overflow: hidden; pointer-events: none; }
+  body:not(.playing) .board { display: none; }
+  .board span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700;
+    padding: 3px 8px; border-radius: 8px; background: rgba(21,20,24,.85); border: 2px solid #2d2a35; }
+  .board span.eu { border-color: var(--yellow); color: var(--yellow); }
+  .campo { display: block; margin: 12px auto; max-width: 300px; font-weight: 700; font-size: 14px; }
+  .campo input { display: block; width: 100%; margin-top: 4px; padding: 10px; font: 700 18px Rubik, sans-serif; text-align: center; color: var(--ink);
+    background: #fff; border: 3px solid var(--ink); border-radius: 10px; user-select: text; -webkit-user-select: text; }
+  .code { font: 400 48px/1.1 Bangers, Impact, sans-serif; letter-spacing: 8px; color: #c2187a; user-select: text; -webkit-user-select: text; }
+  .aviso { min-height: 1.4em; margin: 10px 0 0; font-weight: 700; color: #b3123a; }
+  .lista { list-style: none; margin: 10px auto; padding: 0; max-width: 420px; text-align: left; }
+  .lista li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-bottom: 2px dashed #cfc7b4; }
+  .lista li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lista li span { flex: none; }
+  .lista li.eu { background: var(--yellow); border-radius: 8px; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+  .pick button { font: 700 14px Rubik, sans-serif; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
+  .pick button.on { background: var(--cyan); }
+  .pick button:disabled { cursor: default; }
+  button.b:disabled { opacity: .5; cursor: default; }
   @media (max-width: 520px) {
+    .hud { justify-content: flex-start; flex-wrap: nowrap; gap: 6px; padding-right: 58px; }
+    .box { min-width: 0; flex: 1 1 0; padding: 4px 4px; }
+    .box small { font-size: 10px; letter-spacing: 0; }
+    .box b { font-size: 22px; }
     .modes { grid-template-columns: 1fr; }
     .cfg { grid-template-columns: 1fr; }
     #prev { justify-self: center; }
@@ -78,6 +102,7 @@
   <div class="box"><small id="h-l2">Pontos</small><b id="h-2">0</b></div>
   <div class="box"><small id="h-l3">Precisão</small><b id="h-3">100%</b></div>
 </div>
+<div class="board" id="board"></div>
 <button class="ico" id="pause" aria-label="Pausar" hidden>⏸</button>
 
 <!-- Menu -->
@@ -86,7 +111,7 @@
     <h1>Mira Afiada</h1>
     <p class="sub">Treino de reflexo e mira para jogos de tiro. Escolha um modo:</p>
     <div class="modes" id="modes"></div>
-    <div class="btns"><button class="b ghost" id="open-cfg">⚙️ Mira e sensibilidade</button></div>
+    <div class="btns"><button class="b pink" id="open-net">🌐 Jogar online</button><button class="b ghost" id="open-cfg">⚙️ Mira e sensibilidade</button></div>
     <p class="note" id="menu-note"></p>
   </div>
 </div>
@@ -126,11 +151,46 @@
   </div>
 </div>
 
+<!-- Online -->
+<div class="screen" id="net" hidden>
+  <div class="panel">
+    <h2>Duelo online</h2>
+    <p class="sub" style="margin-top:8px">De 2 a 8 pessoas, cada uma no seu aparelho. Todos recebem os mesmos alvos!</p>
+    <label class="campo">Seu apelido<input id="n-nome" maxlength="14" autocomplete="off" spellcheck="false"></label>
+    <div class="btns"><button class="b pink" id="n-cria">Criar sala</button></div>
+    <label class="campo">Ou digite o código da sala<input id="n-cod" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></label>
+    <p class="aviso" id="n-err" role="status"></p>
+    <div class="btns"><button class="b" id="n-entra">Entrar</button><button class="b ghost" id="n-volta">Voltar</button></div>
+  </div>
+</div>
+
+<div class="screen" id="lobby" hidden>
+  <div class="panel">
+    <h2>Sala</h2>
+    <div class="code" id="l-cod"></div>
+    <p class="sub">Passe este código para os amigos.</p>
+    <div class="pick" id="l-modes"></div>
+    <p class="note" id="l-desc"></p>
+    <ul class="lista" id="l-lista"></ul>
+    <p class="aviso" id="l-info" role="status"></p>
+    <div class="btns"><button class="b pink" id="l-go">Começar rodada</button><button class="b ghost" id="l-copia">Copiar código</button><button class="b ghost" id="l-sai">Sair</button></div>
+  </div>
+</div>
+
+<div class="screen" id="placar" hidden>
+  <div class="panel">
+    <h2 id="p-t"></h2>
+    <p class="sub" id="p-sub" style="margin-top:8px"></p>
+    <ul class="lista" id="p-lista"></ul>
+    <div class="btns"><button class="b pink" id="p-sala">Voltar para a sala</button></div>
+  </div>
+</div>
+
 <!-- Pausa -->
 <div class="screen" id="paused" hidden>
   <div class="panel">
-    <h2>Pausado</h2>
-    <p class="sub" style="margin-top:8px">Clique em continuar para voltar a mirar.</p>
+    <h2 id="pa-t">Pausado</h2>
+    <p class="sub" id="pa-s" style="margin-top:8px">Clique em continuar para voltar a mirar.</p>
     <div class="btns">
       <button class="b pink" id="resume">▶ Continuar</button>
       <button class="b ghost" id="quit">Sair</button>
@@ -204,20 +264,52 @@ function resize() {
   cross.x = Math.min(cross.x || W / 2, W); cross.y = Math.min(cross.y || H / 2, H);
 }
 const cross = { x: 0, y: 0 };
-addEventListener('resize', resize); resize(); cross.x = W / 2; cross.y = H / 2;
+addEventListener('resize', () => {
+  const a0 = duel && G ? duel.box : null;
+  resize();
+  if (!a0) return;
+  const a = duel.box = duelArena(), r = radius(), k = (a.y1 - a.y0) / (a0.y1 - a0.y0);
+  for (const t of G.targets) { t.x = a.x0 + (t.x - a0.x0) * k; t.y = a.y0 + (t.y - a0.y0) * k; t.r = r; }
+  G.vel.x *= k; G.vel.y *= k;
+}); resize(); cross.x = W / 2; cross.y = H / 2;
 
 // ---------- Estado ----------
 let state = 'menu', mode = 'rajada', G = null, time = 0, locked = false;
-const arena = () => ({ x0: U * .08, y0: Math.max(70, U * .12), x1: W - U * .08, y1: H - U * .08 });
+// online: a área tem sempre o formato 4:3 e os alvos vêm de uma semente, iguais para todo mundo
+let NET = null, duel = null; // duel = { seed, rid, n } enquanto a pessoa joga uma rodada online
+function rngAt(n) {
+  let a = (duel.seed + Math.imul(n + 1, 0x9E3779B1)) | 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function duelArena() {
+  const top = 112, h = Math.max(60, Math.min(H - top - 14, (W - 20) * .75)), w = h / .75, x0 = (W - w) / 2, y0 = top + Math.max(0, H - top - 14 - h) / 2;
+  return { x0, y0, x1: x0 + w, y1: y0 + h };
+}
+const ref = () => { if (!duel) return U; const a = duelArena(); return (a.y1 - a.y0) / .8; };
+const arena = () => duel ? duelArena() : ({ x0: U * .08, y0: Math.max(70, U * .12), x1: W - U * .08, y1: H - U * .08 });
 
 function newGame(m) {
   mode = m;
-  G = { t: 0, count: m === 'reacao' ? 0 : 3, targets: [], fx: [], hits: 0, shots: 0, score: 0, times: [],
+  G = { t: 0, count: m === 'reacao' && !duel ? 0 : 3, targets: [], fx: [], hits: 0, shots: 0, score: 0, times: [],
         onT: 0, total: 30, round: 0, phase: 'wait', goAt: 0, waitUntil: 0, msg: '', vel: { x: 0, y: 0 }, turnAt: 0, done: false };
-  if (m === 'reacao') nextRound();
+  if (m === 'reacao' && !duel) nextRound();
 }
-function radius() { return mode === 'flick' ? U * .024 : mode === 'rastreio' ? U * .045 : U * .036; }
+function radius() { const u = ref(); return mode === 'flick' ? u * .024 : mode === 'rastreio' ? u * .045 : u * .036; }
+function duelSpawn() {
+  const a = arena(), r = radius(), w = a.x1 - a.x0, h = a.y1 - a.y0, R = rngAt(duel.n++), P = duel.prev;
+  let u = .5, v = .5;
+  for (let i = 0; i < 80; i++) {
+    u = R(); v = R();
+    const x = a.x0 + r + u * (w - 2 * r), y = a.y0 + r + v * (h - 2 * r);
+    if (G.targets.some(t => Math.hypot(t.x - x, t.y - y) < r * 3.2)) continue;
+    if (mode === 'flick' && Math.hypot((u - P.u) * 4 / 3, v - P.v) < .42) continue; // longe do alvo anterior
+    break;
+  }
+  duel.prev = { u, v };
+  return { x: a.x0 + r + u * (w - 2 * r), y: a.y0 + r + v * (h - 2 * r), r, born: time, u, v };
+}
 function spawn(farFrom) {
+  if (duel) return duelSpawn();
   const a = arena(), r = radius();
   for (let tries = 0; tries < 60; tries++) {
     const x = rand(a.x0 + r, a.x1 - r), y = rand(a.y0 + r, a.y1 - r);
@@ -228,14 +320,15 @@ function spawn(farFrom) {
   return { x: (a.x0 + a.x1) / 2, y: (a.y0 + a.y1) / 2, r, born: time };
 }
 function startPlay() {
-  if (mode === 'rajada') { G.targets = [spawn(), spawn(), spawn()]; }
+  if (mode === 'reacao') return nextRound();
+  if (mode === 'rajada') { for (let i = 0; i < 3; i++) G.targets.push(spawn()); }
   if (mode === 'flick') { G.targets = [spawn(cross)]; }
   if (mode === 'rastreio') { const a = arena(); G.targets = [{ x: (a.x0 + a.x1) / 2, y: (a.y0 + a.y1) / 2, r: radius(), born: time }]; G.turnAt = 0; }
 }
-function nextRound() { G.phase = 'wait'; G.waitUntil = time + rand(1.3, 3.6); G.msg = ''; }
+function nextRound() { G.phase = 'wait'; G.waitUntil = time + (duel ? 1.3 + rngAt(duel.n++)() * 2.3 : rand(1.3, 3.6)); G.msg = ''; }
 
 // ---------- Telas ----------
-const screens = ['menu', 'config', 'result', 'paused'];
+const screens = ['menu', 'config', 'result', 'paused', 'net', 'lobby', 'placar'];
 function show(id) { screens.forEach(s => $(s).hidden = s !== id); document.body.classList.toggle('playing', !id); $('pause').hidden = !!id; }
 function renderMenu() {
   $('modes').innerHTML = Object.entries(MODES).map(([id, m]) =>
@@ -246,7 +339,7 @@ function renderMenu() {
     : cfg.travar ? 'O mouse fica travado na tela durante o treino (como num jogo de tiro). Esc pausa e solta o mouse.'
                  : 'Esc ou P pausa o treino.';
 }
-function toMenu() { state = 'menu'; G = null; exitLock(); renderMenu(); show('menu'); }
+function toMenu() { leaveNet(); state = 'menu'; G = null; exitLock(); renderMenu(); show('menu'); }
 function start(m) {
   newGame(m); state = 'play'; show(null);
   if (AC && AC.state === 'suspended') AC.resume();
@@ -259,10 +352,16 @@ document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === cv;
   if (!locked && state === 'play' && !G.done && cfg.travar && !touch) pause();
 });
-function pause() { if (state !== 'play') return; state = 'pause'; show('paused'); exitLock(); }
-function resume() { state = 'play'; show(null); requestLock(); }
+function pause() {
+  if (state !== 'play') return;
+  $('pa-t').textContent = duel ? 'A rodada continua!' : 'Pausado';
+  $('pa-s').textContent = duel ? 'Online não dá para pausar: o tempo está correndo. Sair fecha a sua conexão com a sala.' : 'Clique em continuar para voltar a mirar.';
+  state = 'pause'; show('paused'); exitLock();
+}
+function resume() { if (state !== 'pause') return; state = 'play'; show(null); requestLock(); }
 
 function finish() {
+  if (duel) return duelFinish();
   G.done = true; state = 'result'; exitLock();
   let val, stats;
   const acc = G.shots ? Math.round(G.hits / G.shots * 100) : 0;
@@ -295,9 +394,11 @@ function finish() {
 function shoot() {
   if (state !== 'play' || G.done) return;
   if (mode === 'reacao') {
+    if (G.count > 0) return;
     if (G.phase === 'wait') { G.phase = 'early'; G.msg = 'Cedo demais!'; sfx.miss(); G.waitUntil = time + 1.1; return; }
     if (G.phase === 'go') {
       const ms = (performance.now() - G.goAt);
+      if (duel && ms < 80) { G.phase = 'early'; G.msg = 'Cedo demais!'; sfx.miss(); G.waitUntil = time + 1.1; return; } // rápido demais: foi chute
       G.times.push(ms); G.msg = Math.round(ms) + ' ms'; G.phase = 'show'; G.waitUntil = time + 1.1; sfx.hit(); G.round++;
     }
     return;
@@ -313,7 +414,7 @@ function shoot() {
     const fast = Math.max(0, 1 - (time - t.born) / 1.2);
     const pts = 100 + Math.round(fast * 50);
     G.score += pts; G.fx.push({ k: 'txt', x: t.x, y: t.y - t.r, t: time, txt: '+' + pts });
-    G.targets.splice(i, 1, spawn());
+    G.targets.splice(i, 1); G.targets.splice(i, 0, spawn());
   } else if (mode === 'flick') {
     G.times.push((time - t.born) * 1000);
     if (G.times.length >= 30) return finish();
@@ -336,11 +437,12 @@ document.addEventListener('pointermove', e => {
   } else if (e.target === cv) { cross.x = e.clientX; cross.y = e.clientY; }
 });
 addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
   if ((k === 'p' || k === 'escape') && state === 'play') pause();
   else if (k === 'enter' && state === 'result') start(mode);
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !duel) pause(); });
 
 $('modes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) start(b.dataset.mode); });
 $('again').onclick = () => start(mode);
@@ -397,8 +499,8 @@ function bg() {
 }
 
 function update(dt) {
-  if (state !== 'play' || !G || G.done) return;
-  if (mode === 'reacao') {
+  if (!G || G.done || (state !== 'play' && !(duel && state === 'pause'))) return;
+  if (mode === 'reacao' && G.count <= 0) {
     if ((G.phase === 'wait') && time >= G.waitUntil) { G.phase = 'go'; G.goAt = performance.now(); sfx.go(); }
     else if ((G.phase === 'early' || G.phase === 'show') && time >= G.waitUntil) {
       if (G.round >= 5) return finish();
@@ -413,23 +515,31 @@ function update(dt) {
     return;
   }
   G.t += dt;
+  if (duel) dt = Math.min(dt, .05);
   if (mode === 'rajada' || mode === 'rastreio') { if (G.t >= G.total) return finish(); }
   if (mode === 'rastreio') {
     const t = G.targets[0], a = arena();
-    if (time >= G.turnAt) {
-      const sp = U * rand(.22, .5) * (1 + G.t / 60), ang = Math.random() < .55 ? (Math.random() < .5 ? 0 : Math.PI) + rand(-.35, .35) : rand(0, Math.PI * 2);
-      G.vel = { x: Math.cos(ang) * sp, y: Math.sin(ang) * sp * .7 }; G.turnAt = time + rand(.35, 1.1);
+    const clock = duel ? duel.tt : time;
+    const move = (dt, clock) => {
+    if (clock >= G.turnAt) {
+      const q = duel ? rngAt(duel.n++) : Math.random, between = (lo, hi) => lo + q() * (hi - lo);
+      const sp = ref() * between(.22, .5) * (1 + (duel ? clock : G.t) / 60), ang = q() < .55 ? (q() < .5 ? 0 : Math.PI) + between(-.35, .35) : between(0, Math.PI * 2);
+      G.vel = { x: Math.cos(ang) * sp, y: Math.sin(ang) * sp * .7 }; G.turnAt = clock + between(.35, 1.1);
     }
     t.x += G.vel.x * dt; t.y += G.vel.y * dt;
     if (t.x < a.x0 + t.r || t.x > a.x1 - t.r) { G.vel.x *= -1; t.x = Math.max(a.x0 + t.r, Math.min(a.x1 - t.r, t.x)); }
     if (t.y < a.y0 + t.r || t.y > a.y1 - t.r) { G.vel.y *= -1; t.y = Math.max(a.y0 + t.r, Math.min(a.y1 - t.r, t.y)); }
-    t.on = Math.hypot(t.x - cross.x, t.y - cross.y) <= t.r;
+    };
+    // online anda em passos fixos: o caminho do alvo é o mesmo em telas de 60 ou 144 Hz
+    if (duel) { while (duel.tt + 1 / 120 <= G.t) { duel.tt += 1 / 120; move(1 / 120, duel.tt); } }
+    else move(dt, clock);
+    t.on = state === 'play' && Math.hypot(t.x - cross.x, t.y - cross.y) <= t.r;
     if (t.on) G.onT += dt;
   }
 }
 
 function draw() {
-  if (mode === 'reacao' && state === 'play' && G) {
+  if (mode === 'reacao' && state === 'play' && G && G.count <= 0) {
     const go = G.phase === 'go', early = G.phase === 'early';
     ctx.fillStyle = go ? '#1fbf4a' : early ? '#5a1020' : G.phase === 'show' ? '#1b2a4a' : '#3a0f1c';
     ctx.fillRect(0, 0, W, H);
@@ -455,6 +565,10 @@ function draw() {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe14d';
       ctx.font = `${Math.round(U * .2)}px Bangers, Impact, sans-serif`;
       ctx.fillText(Math.ceil(G.count), W / 2, H / 2);
+      if (duel) {
+        ctx.font = `${Math.round(U * .045)}px Rubik, sans-serif`;
+        ctx.fillText(MODES[mode].name + (cfg.travar && !touch && !locked && mode !== 'reacao' ? ': clique para travar a mira' : ''), W / 2, H / 2 + U * .16);
+      }
     }
   }
   if (state === 'play' || state === 'pause') drawCross(ctx, cross.x, cross.y);
@@ -472,9 +586,267 @@ function hud() {
   v.forEach(([l, x], i) => { $('h-l' + (i + 1)).textContent = l; $('h-' + (i + 1)).textContent = x; });
 }
 
+// ---------- Online (WebRTC via PeerJS, sem servidor próprio) ----------
+// Cada aparelho mede os próprios cliques, então o atraso da internet não muda o resultado.
+// O dono da sala só junta os placares. Tudo o que chega pela rede é conferido antes de usar.
+const NV = 1, MAXP = 8, PRE = 'fliperama-mira-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const LIMIT = { rajada: 45, rastreio: 45, flick: 100, reacao: 60 }; // segundos até encerrar a rodada
+const VMAX = { rajada: 60000, rastreio: 100, flick: 60000, reacao: 60000 };
+const cleanName = n => String(n ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 14) || 'Jogador';
+const okVal = (m, v) => Number.isFinite(v) && v >= 0 && v <= VMAX[m];
+const okMode = m => typeof m === 'string' && Object.hasOwn(MODES, m);
+const okId = i => Number.isInteger(i) && i >= 0 && i < MAXP;
+const fmtV = (m, v) => v == null ? '—' : MODES[m].fmt(m === 'rastreio' ? String(v).replace('.', ',') : v);
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return new Promise((ok, no) => {
+    const el = document.createElement('script');
+    el.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    el.integrity = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'; el.crossOrigin = 'anonymous';
+    el.onload = ok; el.onerror = () => { el.remove(); no(); };
+    document.head.appendChild(el);
+  });
+}
+function send(c, m) { try { if (c && c.open) c.send(m); } catch (e) {} }
+function cast(m) { if (NET && NET.host) for (const p of NET.players) send(p.conn, m); }
+function leaveNet(why) {
+  const n = NET; NET = null; duel = null; netTry++;
+  $('board').textContent = '';
+  if (n) { clearTimeout(n.tmo); clearInterval(n.iv); try { n.peer.destroy(); } catch (e) {} }
+  if (why) { G = null; state = 'net'; exitLock(); show('net'); busy(false, why); }
+}
+addEventListener('pagehide', () => leaveNet());
+let netTry = 0;
+function busy(on, txt) { $('n-cria').disabled = $('n-entra').disabled = on; $('n-err').textContent = txt || ''; }
+function myName() { const n = cleanName($('n-nome').value); S.set('apelido', n); return n; }
+async function openPeer(id, ready) {
+  leaveNet(); const my = netTry;
+  busy(true, 'Conectando...');
+  try { await loadPeer(); } catch (e) { if (my === netTry) busy(false, 'Sem internet ou conexão bloqueada.'); return; }
+  if (my !== netTry) return; // a pessoa saiu da tela
+  const peer = id ? new Peer(id) : new Peer();
+  const n = NET = { peer, host: !!id, ok: false, players: [], mode: 'rajada', me: 0, code: '', round: null, rid: 0, seen: performance.now() };
+  n.tmo = setTimeout(() => { if (NET === n) leaveNet('Não conectou. Confira o código e a internet.'); }, 18000);
+  peer.on('open', () => { if (NET === n) ready(n); });
+  peer.on('disconnected', () => { if (NET === n && !peer.destroyed) setTimeout(() => { if (NET === n && peer.disconnected && !peer.destroyed) peer.reconnect(); }, 1500); });
+  peer.on('error', e => {
+    if (NET !== n || n.ok) return;
+    if (e.type === 'unavailable-id') return createRoom();
+    leaveNet(e.type === 'peer-unavailable' ? 'Sala não encontrada. Confira o código.' : 'Não foi possível conectar. Tente de novo.');
+  });
+}
+function createRoom() {
+  const nome = myName();
+  const code = Array.from(crypto.getRandomValues(new Uint32Array(5)), v => ABC[v % ABC.length]).join('');
+  openPeer(PRE + code, n => {
+    if (n.ok) return; // só voltou a falar com o servidor de salas
+    clearTimeout(n.tmo); n.ok = true; n.code = code;
+    n.players = [{ id: 0, nome, wins: 0, conn: null }];
+    n.peer.on('connection', c => hostConn(n, c));
+    n.iv = setInterval(() => hostTick(n), 300);
+    busy(false); goLobby();
+  });
+}
+function hostConn(n, c) {
+  let pl = null;
+  const kill = setTimeout(() => { if (!pl) c.close(); }, 12000); // conectou e não se apresentou
+  const refuse = why => { send(c, { t: 'no', why }); setTimeout(() => c.close(), 800); };
+  c.on('data', m => {
+    if (NET !== n || !m || typeof m !== 'object') return;
+    if (!pl) {
+      if (m.t !== 'oi') return;
+      clearTimeout(kill);
+      if (m.v !== NV) return refuse('v');
+      const id = [1, 2, 3, 4, 5, 6, 7].find(i => !n.players.some(p => p.id === i) && !(n.round && n.round.list.some(r => r.id === i)));
+      if (n.players.length >= MAXP || id == null) return refuse('cheia');
+      pl = { id, nome: cleanName(m.nome), wins: 0, conn: c, last: performance.now() };
+      n.players.push(pl); roomChanged(); return;
+    }
+    if (!n.players.includes(pl)) return;
+    pl.last = performance.now();
+    if (m.t === 'v') report(pl.id, m.rid, m.v, m.fim === true);
+  });
+  const bye = () => { clearTimeout(kill); if (pl) dropPlayer(n, pl); };
+  c.on('close', bye); c.on('error', bye);
+}
+function dropPlayer(n, pl) {
+  if (NET !== n || !n.players.includes(pl)) return;
+  n.players = n.players.filter(p => p !== pl);
+  try { pl.conn.close(); } catch (e) {}
+  if (n.round) n.round.list = n.round.list.filter(r => r.id !== pl.id);
+  roomChanged();
+}
+function roomChanged() {
+  for (const p of NET.players) send(p.conn, { t: 'sala', you: p.id, mode: NET.mode, busy: !!NET.round, pl: NET.players.map(q => [q.id, q.nome, q.wins]) });
+  renderLobby();
+}
+function hostStart() {
+  const n = NET;
+  if (!n || !n.host || n.round || n.players.length < 2) return;
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
+  n.rid++;
+  n.round = { mode: n.mode, end: performance.now() + (LIMIT[n.mode] + 4) * 1000, list: n.players.map(p => ({ id: p.id, nome: p.nome, v: null, fim: false })) };
+  n.last = null;
+  roomChanged();
+  cast({ t: 'start', mode: n.mode, seed, rid: n.rid });
+  startDuel(n.mode, seed, n.rid);
+}
+function report(id, rid, v, fim) { // só o dono da sala usa
+  const n = NET, r = n.round && rid === n.rid ? n.round.list.find(o => o.id === id) : null;
+  if (!r || r.fim || !okVal(n.round.mode, v)) return;
+  r.v = v; if (fim) r.fim = true;
+}
+function order(m, list) {
+  const max = MODES[m].better === 'max';
+  return list.slice().sort((a, b) => a.v == null ? (b.v == null ? 0 : 1) : b.v == null ? -1 : max ? b.v - a.v : a.v - b.v);
+}
+function hostTick(n) {
+  if (NET !== n) return;
+  const now = performance.now();
+  if (now - (n.tick || now) > 5000) for (const p of n.players) p.last = now; // este aparelho ficou parado: não culpa os outros
+  n.tick = now;
+  for (const p of n.players.slice()) if (p.conn && now - p.last > 20000) dropPlayer(n, p);
+  if (now - (n.ping || 0) > 2000) { n.ping = now; cast({ t: 'p' }); }
+  const R = n.round; if (!R) return;
+  if (duel && G && !G.done && duel.rid === n.rid) report(0, n.rid, liveVal(), false);
+  const over = R.list.every(r => r.fim) || now > R.end;
+  if (over) { // quem não terminou a tempo fica sem resultado
+    for (const r of R.list) if (!r.fim) r.v = null;
+    const o = order(R.mode, R.list), top = o.length ? o[0].v : null;
+    for (const r of o) r.win = top != null && r.v === top && !(R.mode !== 'flick' && R.mode !== 'reacao' && top === 0);
+    for (const p of n.players) if (o.some(r => r.id === p.id && r.win)) p.wins++;
+    n.round = null;
+  }
+  const list = order(R.mode, R.list).map(r => [r.id, r.nome, r.v, r.fim, !!r.win]);
+  const m = { t: 'q', mode: R.mode, rid: n.rid, over, list };
+  cast(m); onBoard(m);
+  if (over) roomChanged();
+}
+function joinRoom() {
+  const nome = myName(), code = $('n-cod').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 5) { $('n-err').textContent = 'O código tem 5 letras ou números.'; return; }
+  openPeer(null, n => {
+    if (n.conn) return;
+    n.code = code;
+    const c = n.conn = n.peer.connect(PRE + code, { reliable: true, serialization: 'json' });
+    c.on('open', () => send(c, { t: 'oi', v: NV, nome }));
+    c.on('data', m => { if (NET === n && m && typeof m === 'object') clientMsg(n, m); });
+    c.on('close', () => { if (NET === n) leaveNet('A sala foi fechada ou a conexão caiu.'); });
+    let tick = performance.now();
+    n.iv = setInterval(() => {
+      const now = performance.now();
+      if (now - tick > 5000) n.seen = now;
+      tick = now;
+      if (n.ok && now - n.seen > 20000) return leaveNet('A conexão com a sala caiu.');
+      if (duel && G && !G.done) send(c, { t: 'v', rid: duel.rid, v: liveVal() });
+      else if (now - (n.ping || 0) > 2000) { n.ping = now; send(c, { t: 'p' }); }
+    }, 300);
+  });
+}
+function clientMsg(n, m) {
+  n.seen = performance.now();
+  if (m.t === 'no') return leaveNet(m.why === 'cheia' ? 'A sala já tem 8 jogadores.' : 'Versões diferentes do jogo. Atualizem a página.');
+  if (m.t === 'sala') {
+    if (!okMode(m.mode) || !Array.isArray(m.pl) || !okId(m.you)) return;
+    clearTimeout(n.tmo); n.mode = m.mode; n.me = m.you; n.busy = m.busy === true;
+    n.players = m.pl.slice(0, MAXP).filter(p => Array.isArray(p) && okId(p[0])).map(p => ({ id: p[0], nome: cleanName(p[1]), wins: Number.isInteger(p[2]) ? p[2] : 0 }));
+    if (!n.ok) { n.ok = true; busy(false); goLobby(); } else renderLobby();
+  } else if (m.t === 'start') {
+    if (n.ok && okMode(m.mode) && Number.isInteger(m.seed) && Number.isInteger(m.rid)) startDuel(m.mode, m.seed, m.rid);
+  } else if (m.t === 'q') {
+    if (!okMode(m.mode) || !Array.isArray(m.list) || m.rid !== n.rid) return;
+    onBoard({ mode: m.mode, rid: m.rid, over: m.over === true, list: m.list.slice(0, MAXP).filter(r => Array.isArray(r) && okId(r[0]))
+      .map(r => [r[0], cleanName(r[1]), okVal(m.mode, r[2]) ? r[2] : null, r[3] === true, r[4] === true]) });
+  }
+}
+function startDuel(m, seed, rid) {
+  if (document.activeElement) document.activeElement.blur();
+  NET.rid = rid;
+  duel = { seed, rid, n: 0, tt: 0, prev: { u: .5, v: .5 } };
+  duel.box = duelArena();
+  $('board').textContent = '';
+  start(m);
+}
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+function liveVal() {
+  if (mode === 'rajada') return G.score;
+  if (mode === 'rastreio') return Math.round(G.onT / G.total * 1000) / 10;
+  const a = avg(G.times); return a == null ? null : Math.round(a);
+}
+function duelFinish() {
+  G.done = true; state = 'placar';
+  const v = liveVal(), rid = duel.rid;
+  exitLock();
+  if (NET.host) report(0, rid, v, true); else send(NET.conn, { t: 'v', rid, v, fim: true });
+  duel = null;
+  $('p-t').textContent = 'Terminou!';
+  $('p-sub').textContent = 'Seu resultado: ' + fmtV(mode, v) + '. Esperando os outros...';
+  $('p-lista').textContent = ''; $('p-sala').hidden = true;
+  show('placar');
+}
+function onBoard(m) {
+  if (duel && G && !G.done) {
+    if (!m.over) {
+      $('board').textContent = '';
+      m.list.forEach((r, i) => {
+        if (W < 600 && i > 0 && r[0] !== NET.me) return; // tela estreita: só o líder e você
+        const el = document.createElement('span');
+        el.textContent = (i + 1) + 'º ' + r[1] + ' ' + fmtV(m.mode, r[2]);
+        if (r[0] === NET.me) el.className = 'eu';
+        $('board').appendChild(el);
+      });
+      return;
+    }
+    G.done = true; duel = null; state = 'placar'; exitLock(); show('placar'); // acabou o tempo da rodada
+  }
+  if (state !== 'placar') return;
+  if (m.over) {
+    const w = m.list.filter(r => r[4]), eu = w.some(r => r[0] === NET.me);
+    $('p-t').textContent = !w.length ? 'Ninguém pontuou' : w.length > 1 ? 'Empate!' : eu ? 'Você venceu!' : w[0][1] + ' venceu!';
+    $('p-sub').textContent = MODES[m.mode].icon + ' ' + MODES[m.mode].name;
+    $('p-sala').hidden = false;
+  }
+  $('p-lista').textContent = '';
+  m.list.forEach((r, i) => row($('p-lista'), (i + 1) + 'º ' + r[1] + (r[4] ? ' 🏆' : ''), m.over && !r[3] ? 'não terminou' : fmtV(m.mode, r[2]) + (r[3] ? '' : ' (jogando)'), r[0] === NET.me));
+}
+function row(ul, a, b, eu) {
+  const li = document.createElement('li'), x = document.createElement('b'), y = document.createElement('span');
+  x.textContent = a; y.textContent = b; if (eu) li.className = 'eu';
+  li.append(x, y); ul.appendChild(li);
+}
+function goLobby() { state = 'lobby'; G = null; renderLobby(); show('lobby'); }
+function renderLobby() {
+  const n = NET; if (!n) return;
+  const on = n.host ? !!n.round : n.busy;
+  $('l-cod').textContent = n.code;
+  $('l-modes').textContent = '';
+  for (const [id, m] of Object.entries(MODES)) {
+    const b = document.createElement('button');
+    b.textContent = m.icon + ' ' + m.name; b.className = id === n.mode ? 'on' : ''; b.disabled = !n.host || on;
+    b.setAttribute('aria-pressed', id === n.mode);
+    b.onclick = () => { if (NET === n && n.host && !n.round) { n.mode = id; roomChanged(); } };
+    $('l-modes').appendChild(b);
+  }
+  $('l-desc').textContent = MODES[n.mode].desc;
+  $('l-lista').textContent = '';
+  for (const p of n.players) row($('l-lista'), p.nome + (p.id === 0 ? ' (dono da sala)' : ''), p.wins + (p.wins === 1 ? ' vitória' : ' vitórias'), p.id === n.me);
+  $('l-go').hidden = !n.host; $('l-go').disabled = on || n.players.length < 2;
+  $('l-info').textContent = on ? 'Rodada em andamento. Espere terminar.' : !n.host ? 'Esperando o dono da sala começar...' :
+    n.players.length < 2 ? 'Esperando alguém entrar...' : n.players.length + ' de ' + MAXP + ' jogadores. Pode começar!';
+}
+$('open-net').onclick = () => { $('n-nome').value = S.get('apelido', ''); busy(false); state = 'net'; show('net'); };
+$('n-cria').onclick = createRoom; $('n-entra').onclick = joinRoom;
+$('n-cod').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('n-entra').disabled) joinRoom(); });
+$('n-volta').onclick = toMenu; $('l-sai').onclick = toMenu;
+$('l-go').onclick = hostStart; $('p-sala').onclick = goLobby;
+$('l-copia').onclick = async () => {
+  try { await navigator.clipboard.writeText(NET.code); $('l-info').textContent = 'Código copiado!'; }
+  catch (e) { $('l-info').textContent = 'Não deu para copiar. Anote o código: ' + (NET ? NET.code : ''); }
+};
+
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
+  const real = Math.max(0, (now - last) / 1000), dt = duel ? real : Math.min(.05, real); last = now; time += dt; // online o relógio nunca para
   update(dt); draw();
   requestAnimationFrame(frame);
 }
