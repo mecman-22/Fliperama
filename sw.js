@@ -1,8 +1,8 @@
 // Deixa o Fliperama instalável e jogável sem internet.
 // Páginas: sempre pergunta ao servidor se há versão nova (ignora o cache do navegador) e só usa a cópia salva se estiver offline.
 // Imagens, fontes e demais arquivos: serve do cache e atualiza em segundo plano.
-const V = 'fliperama-v30';
-const BASE = ['./', 'index.html', 'style.css?v=30', 'games.js?v=30', 'ranking-config.js?v=30', 'cloud.js?v=30', 'radio.js?v=30', 'rede.js?v=30', 'engaja.js?v=30', 'manifest.webmanifest',
+const V = 'fliperama-v31';
+const BASE = ['./', 'index.html', 'style.css?v=31', 'games.js?v=31', 'ranking-config.js?v=31', 'cloud.js?v=31', 'radio.js?v=31', 'rede.js?v=31', 'engaja.js?v=31', 'manifest.webmanifest',
   'assets/banner.webp', 'assets/icon-192.png', 'assets/icon-512.png',
   'games/coletor-estelar/index.html', 'games/memoria-cores/index.html', 'games/sudoku/index.html',
   'games/role-neon/index.html', 'games/mira-afiada/index.html', 'games/golfe-nuvens/index.html', 'games/racha-turbo/index.html', 'games/bloomblast/index.html', 'games/starlit-swarm/index.html', 'games/garrafao-95/index.html'];

@@ -91,7 +91,7 @@ window.GAMES = [
   {
     id: "golfe-nuvens",
     title: "Golfe nas Nuvens",
-    description: "Minigolfe com quebra-cabeça em ilhas flutuantes, em pixel art: ajude o golfista Pipo a acertar os bichinhos para abrir o buraco, com ricochetes, setas, portais, tacadas por cima e poderes. São 8 mundos e 29 buracos: Halloween, alienígenas, Natal, Caminho da Luz, Inferno, Egito e mais.",
+    description: "Minigolfe com quebra-cabeça em ilhas flutuantes, em pixel art: ajude o golfista Pipo a acertar os bichinhos para abrir o buraco, com ricochetes, setas, portais, tacadas por cima e poderes. São 9 mundos e 39 buracos: Halloween, alienígenas, Natal, Caminho da Luz, Inferno e a Turnê Maluca, com um tema por buraco.",
     tags: ["Golfe", "Puzzle"],
     moods: ["pensar", "relaxar", "rapido"],
     controls: "Arraste para trás e solte (estilingue). Teclado: setas miram e dão força, Espaço taca, L troca o tipo de tacada",

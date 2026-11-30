@@ -398,7 +398,87 @@ const LEVELS = [
     '##oa##a###',
     '#####f####',
     'X#XXa#aX##',
-    '##e#a##m#H'] }
+    '##e#a##m#H'] },
+
+  // Turnê Maluca: cada buraco tem o próprio tema (veja TEMAS)
+  { w: 'turne', tema: 'dino', name: 'Pegada do Dino', par: 4, map: [
+    '#e..###..e#',
+    '##..###..##',
+    '###.#o#.###',
+    '.#########.',
+    '.###X#X###.',
+    '..#######..',
+    '..T##s##H..'] },
+  { w: 'turne', tema: 'pirata', name: 'Navio Pirata', par: 3, map: [
+    '....#e#....',
+    '....###....',
+    'T#########H',
+    '###XX#XX###',
+    '.###aaa###.',
+    '..###m###..'] },
+  { w: 'turne', tema: 'oeste', name: 'Duelo ao Meio-Dia', par: 4, map: [
+    'T###XX###e',
+    '####XX####',
+    '##s####s##',
+    '#sss#osss#',
+    '##s####s##',
+    'e###XX##H#'] },
+  { w: 'turne', tema: 'doces', name: 'Pirulito Gigante', par: 3, map: [
+    '..#####..',
+    '.##iii##.',
+    '##i#e#i##',
+    '#Hi#o#ie#',
+    '##iiiii##',
+    '.##iii##.',
+    '..#####..',
+    '...###...',
+    '...#T#...'] },
+  { w: 'turne', tema: 'japao', name: 'Portal das Cerejeiras', par: 4, map: [
+    '###########',
+    'e#########e',
+    '.###...###.',
+    '.#########.',
+    '.###...###.',
+    '.###...###.',
+    '.#T#...#H#.'] },
+  { w: 'turne', tema: 'robo', name: 'Linha de Montagem', par: 4, map: [
+    'T##>>>>##e',
+    '###XXXX##1',
+    '..........',
+    '2##XXXX###',
+    '###<<<<##p',
+    'H#########'] },
+  { w: 'turne', tema: 'circo', name: 'Picadeiro', par: 4, map: [
+    '...####...',
+    '.##o##o##.',
+    '##e####m##',
+    'T#########',
+    '###o##o##H',
+    '.###e####.',
+    '...####...'] },
+  { w: 'turne', tema: 'selva', name: 'Rio dos Jacarés', par: 4, map: [
+    'T###a###e#',
+    '####a#X###',
+    '##X##aa###',
+    '####f#aa##',
+    'e###X##a#H'] },
+  { w: 'turne', tema: 'pascoa', name: 'Caça aos Ovos', par: 4, map: [
+    '..##.##..',
+    '..#e.e#..',
+    '..##.##..',
+    '.#######.',
+    '####o####',
+    '##m######',
+    '.##T#H##.'] },
+  { w: 'turne', tema: 'junina', name: 'Arraial da Fogueira', par: 4, map: [
+    'e###aa###e',
+    '####aa####',
+    '##X####X##',
+    'aa##oo##aa',
+    'aa######aa',
+    '##X####X##',
+    'T###aa###f',
+    '####aa##H#'] }
 ];
 
 // ---------- Mundos ----------
@@ -429,7 +509,41 @@ const WORLDS = [
   { id: 'mar', name: 'Fundo do Mar', icon: '🐠', bg: '#0f5a8a', top: ['#ffe3a6', '#f5d692'], areia: ['#d9a878', '#cb9a6b'], gelo: ['#b8f0ee', '#a0e2e0'], agua: '#0a2f5c', onda: 'rgba(120,230,255,.7)',
     lado: ['#e0788f', '#c25f78', '#8f3f56'], faixa: '#ffd0da', borda: '#ff8fa8', bloco: ['#b06ac0', '#8c4f9c', '#d394e0', '#c885d6', '#4f2560'], poste: ['#ff6f91', '#b33459', '#ffe3a6', '#3ad0c0'],
     bandeira: '#ff6f91', caiu: '🌀 Caiu no abismo!', bicho: ['caranguejo', 'baiacu'], cor: '#8ff0ff', deco: ['bau', 'alga', 'baiacu', 'alga'], fx: 'bolha' }
+  ,{ id: 'turne', name: 'Turnê Maluca', icon: '🎪', bg: '#6b2f7a', deco: [] }
 ];
+// Temas de um buraco só: trocam o visual do mundo naquele buraco
+const TEMAS = {
+  dino: { icon: '🦖', bg: '#274a35', top: ['#8fbf57', '#82b24c'], areia: ['#c9a36a', '#bb955d'], gelo: ['#cfe8d8', '#bbd8c6'], agua: '#e0561c', onda: 'rgba(255,230,90,.9)',
+    lado: ['#7a5638', '#62442c', '#42301f'], faixa: '#4f8f34', borda: '#d8f08a', bloco: ['#8a7f74', '#6d635a', '#b5aa9c', '#a89d90', '#3a342e'], poste: ['#f0e0b0', '#a08850', '#8fbf57', '#4f8f34'],
+    bandeira: '#ff8a1f', caiu: '🌋 Caiu na lava!', bicho: ['dino', 'ovoDino'], cor: '#7be05a', deco: ['vulcao', 'samambaia', 'ovoDino', 'samambaia'], fx: 'brasa' },
+  pirata: { icon: '🏴‍☠️', bg: '#17607f', top: ['#c98a4b', '#bc7d40'], areia: ['#f0d58a', '#e3c77b'], gelo: ['#bfe6ee', '#a9d6e0'], agua: '#0c3b66', onda: 'rgba(160,230,255,.8)',
+    lado: ['#80502c', '#683f22', '#452915'], faixa: '#ffe14d', borda: '#5a351b', bloco: ['#9c6434', '#7c4d27', '#c98f54', '#bb8247', '#3d2411'], poste: ['#4a5266', '#252a38', '#8f99ad', '#e8364a'],
+    bandeira: '#17142a', caiu: '🦈 Caiu no mar!', bicho: ['pirata', 'papagaio'], cor: '#ffe14d', deco: ['navio', 'palmeira', 'bau', 'palmeira'], fx: 'bolha', chapeu: 'pirata' },
+  oeste: { icon: '🤠', bg: '#a8492f', top: ['#e8b46a', '#dba65c'], areia: ['#cf8547', '#c1783c'], gelo: ['#f2dfc0', '#e4cfac'], agua: '#2f7f95', onda: 'rgba(255,255,255,.6)',
+    lado: ['#a65a34', '#884727', '#5e2f18'], faixa: '#f5d9a0', borda: '#6b3a1c', bloco: ['#8a5a32', '#6e4525', '#b88250', '#aa7545', '#3c2412'], poste: ['#e8364a', '#8c1628', '#d9a35c', '#6b3a1c'],
+    bandeira: '#e8364a', caiu: '💧 Caiu no rio!', bicho: ['bandido', 'cobra'], cor: '#ffd08a', deco: ['cacto', 'sol', 'barril', 'cacto'], fx: 'poeira', chapeu: 'cowboy' },
+  doces: { icon: '🍭', bg: '#b84f8c', top: ['#ffd9ea', '#ffc9e0'], areia: ['#c98a5a', '#b97c4e'], gelo: ['#c9f5ee', '#b3e8e0'], agua: '#6b3a1c', onda: 'rgba(255,220,180,.7)',
+    lado: ['#8a5232', '#704126', '#4c2a17'], faixa: '#ffffff', borda: '#ff5f9f', bloco: ['#5fc9c0', '#43a89f', '#92e8e0', '#82dcd3', '#1c5f59'], poste: ['#ff5f9f', '#a8285f', '#ffffff', '#ffe14d'],
+    bandeira: '#ff5f9f', caiu: '🍫 Caiu no chocolate!', bicho: ['cupcake', 'bala'], cor: '#ff9fc8', deco: ['pirulito', 'sorvete', 'cupcake', 'pirulito'], fx: 'cai', fxCor: ['#ffe14d', '#7df5e6', '#ffffff', '#ff8fc0'] },
+  japao: { icon: '🌸', bg: '#6a4b8f', top: ['#b8dca0', '#aad092'], areia: ['#e8dcc0', '#dacdb0'], gelo: ['#d5e6f5', '#c0d6ea'], agua: '#2f7fb8', onda: 'rgba(255,255,255,.8)',
+    lado: ['#7c6350', '#64503f', '#443529'], faixa: '#ffb3d0', borda: '#d8344b', bloco: ['#d8344b', '#ab2438', '#f0687a', '#e45a6d', '#5c0f1c'], poste: ['#ffe9b0', '#b98a3a', '#d8344b', '#3a2430'],
+    bandeira: '#d8344b', caiu: '🎏 Caiu no lago!', bicho: ['daruma', 'sapo'], cor: '#ffb3d0', deco: ['torii', 'cerejeira', 'lanterna', 'cerejeira'], fx: 'cai', fxCor: ['#ffb3d0', '#ff8fb8', '#ffe0ec'], chapeu: 'cone' },
+  robo: { icon: '🤖', bg: '#1b2b3c', top: ['#8fa3b8', '#8296ac'], areia: ['#a8845a', '#9a774f'], gelo: ['#a0f0ff', '#88e0f0'], agua: '#3fd64a', onda: 'rgba(230,255,160,.9)',
+    lado: ['#4d5d72', '#3d4b5d', '#28333f'], faixa: '#ffb02e', borda: '#35e0ff', bloco: ['#5b6b82', '#465469', '#94a6be', '#8698b0', '#1d2733'], poste: ['#35e0ff', '#13788c', '#c9d5e2', '#ffb02e'],
+    bandeira: '#35e0ff', caiu: '☢️ Caiu no ácido!', bicho: ['robo', 'drone'], cor: '#35e0ff', deco: ['engrenagem', 'antenaTorre', 'robo', 'engrenagem'], fx: 'estrela', chapeu: 'antena' },
+  circo: { icon: '🎪', bg: '#23346e', top: ['#f5d08a', '#ebc47c'], areia: ['#d99a54', '#cb8d48'], gelo: ['#d0e8ff', '#bcd8f5'], agua: '#1f7fb8', onda: 'rgba(255,255,255,.8)',
+    lado: ['#d8344b', '#ab2438', '#7a1526'], faixa: '#ffffff', borda: '#ffe14d', bloco: ['#4a6fe0', '#3554b8', '#7f9df5', '#7190ea', '#16255c'], poste: ['#ffe14d', '#b98a12', '#ffffff', '#d8344b'],
+    bandeira: '#ffe14d', caiu: '💦 Caiu na água!', bicho: ['palhaco', 'bolaCirco'], cor: '#ffe14d', deco: ['tenda', 'balao', 'palhaco', 'balao'], fx: 'cai', fxCor: ['#ffe14d', '#e8364a', '#7df5e6', '#ff8fc0'], chapeu: 'cartola' },
+  selva: { icon: '🐊', bg: '#0f4a3c', top: ['#5fb04a', '#54a341'], areia: ['#a88450', '#9a7745'], gelo: ['#bfe8c8', '#a9d8b4'], agua: '#1c6f7a', onda: 'rgba(180,255,220,.7)',
+    lado: ['#6b4a2c', '#553a22', '#3a2716'], faixa: '#8fe05a', borda: '#c8f07a', bloco: ['#7f8a6a', '#646e52', '#a8b48e', '#9ba780', '#30361f'], poste: ['#ff6f3c', '#a83a14', '#ffe9b0', '#2f8f3a'],
+    bandeira: '#ffb02e', caiu: '🐊 Caiu no rio!', bicho: ['macaco', 'jacare'], cor: '#ffd08a', deco: ['palmeira', 'totem', 'samambaia', 'papagaio'], fx: 'cai', fxCor: ['#8fe05a', '#c8e04a', '#4fa03a'] },
+  pascoa: { icon: '🐰', bg: '#5a7fc0', top: ['#b5e89a', '#a8de8c'], areia: ['#f5dca8', '#e8ce98'], gelo: ['#e5d9ff', '#d5c6f5'], agua: '#4aa8d8', onda: 'rgba(255,255,255,.8)',
+    lado: ['#c08a5c', '#a4734a', '#785132'], faixa: '#fff2a8', borda: '#ff9fc8', bloco: ['#c9a0e8', '#a981cc', '#e2c6f7', '#d8b8f0', '#58387a'], poste: ['#ffe14d', '#b98a12', '#ffffff', '#ff8fc0'],
+    bandeira: '#ff8fc0', caiu: '💦 Caiu na água!', bicho: ['ovo', 'coelho'], cor: '#ffe9a8', deco: ['cesta', 'ovo', 'coelho', 'flor'], fx: 'cai', fxCor: ['#ffffff', '#ffe9a8', '#ffc0dc'], chapeu: 'orelhas' },
+  junina: { icon: '🌽', bg: '#2c2350', top: ['#d9a866', '#cc9a58'], areia: ['#a8703c', '#9a6332'], gelo: ['#f5e6c0', '#e8d6aa'], agua: '#2f6fb0', onda: 'rgba(255,255,255,.7)',
+    lado: ['#8a5230', '#6f4024', '#4a2916'], faixa: '#ffe14d', borda: '#e8364a', bloco: ['#e0bc4a', '#bd9930', '#f5da7a', '#ebcd68', '#66501a'], poste: ['#ff8a1f', '#a84a0c', '#8a5230', '#ffe14d'],
+    bandeira: '#e8364a', caiu: '💦 Caiu no açude!', bicho: ['milho', 'galinha'], cor: '#ffe14d', deco: ['fogueira', 'balaoJunino', 'milho', 'espantalho'], fx: 'brasa', chapeu: 'palha' }
+};
 for (const l of LEVELS) l.w = l.w || 'nuvens';
 for (const w of WORLDS) { w.from = LEVELS.findIndex(l => l.w === w.id); w.n = LEVELS.filter(l => l.w === w.id).length; }
 const worldOf = i => WORLDS.find(w => w.id === LEVELS[i].w);
@@ -459,7 +573,7 @@ function loadHole(idx) {
       if (c === '1' || c === '2') warps[c] = { x: cx, y: cy };
     }
   }
-  return { idx, L, W: worldOf(idx), grid, w, h, enemies, posts, warps, tee, hole, open: enemies.length === 0, shots: 0, power: null,
+  return { idx, L, W: { ...worldOf(idx), ...(TEMAS[L.tema] || {}) }, grid, w, h, enemies, posts, warps, tee, hole, open: enemies.length === 0, shots: 0, power: null,
            from: { x: tee.x, y: tee.y, z: 0 } };
 }
 function tile(i, j) { return (j < 0 || i < 0 || j >= H.h || i >= H.w) ? '.' : H.grid[j][i]; }
@@ -667,10 +781,10 @@ function scorecard() {
   if (isRec) setRec(H.W.id, { pontos: pts, tacadas: tot });
   const r = recOf(H.W.id);
   $('c-rec').innerHTML = (isRec ? '<span class="newrec">🏆 Novo recorde!</span>' : `<p class="sub">Recorde: ${r.pontos} pts</p>`);
-  $('c-table').innerHTML = `<tr><th>Buraco</th>${round.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>Total</th></tr>
-    <tr><td>Par</td>${round.map(x => `<td>${x.par}</td>`).join('')}<td>${par}</td></tr>
-    <tr><td>Tacadas</td>${round.map(x => `<td>${x.s}</td>`).join('')}<td><b>${tot}</b></td></tr>
-    <tr><td>Pontos</td>${round.map(x => `<td>${x.pts}</td>`).join('')}<td><b>${pts}</b></td></tr>`;
+  // um buraco por linha: cabe no celular mesmo nas rodadas longas
+  $('c-table').innerHTML = `<tr><th>Buraco</th><th>Par</th><th>Tacadas</th><th>Pontos</th></tr>`
+    + round.map((x, i) => `<tr><td>${i + 1}</td><td>${x.par}</td><td>${x.s}</td><td>${x.pts}</td></tr>`).join('')
+    + `<tr><td><b>Total</b></td><td>${par}</td><td><b>${tot}</b></td><td><b>${pts}</b></td></tr>`;
   show('card');
 }
 
@@ -687,7 +801,7 @@ function toMenu() {
 function openSelect() {
   state = 'select';
   const free = i => i < unlocked || LEVELS[i].w !== 'nuvens';
-  $('holes').innerHTML = LEVELS.map((l, i) => { const w = worldOf(i); return (i === w.from ? `<h3>${w.icon} ${w.name}</h3>` : '') + `<button class="hb" data-h="${i}" ${free(i) ? '' : 'disabled'}><b>${i - w.from + 1}</b>${l.name}<br><small>Par ${l.par}${best[i] ? ' · melhor ' + best[i] : ''}${free(i) ? '' : ' · 🔒'}</small></button>`; }).join('');
+  $('holes').innerHTML = LEVELS.map((l, i) => { const w = worldOf(i); return (i === w.from ? `<h3>${w.icon} ${w.name}</h3>` : '') + `<button class="hb" data-h="${i}" ${free(i) ? '' : 'disabled'}><b>${i - w.from + 1}</b>${l.tema ? TEMAS[l.tema].icon + ' ' : ''}${l.name}<br><small>Par ${l.par}${best[i] ? ' · melhor ' + best[i] : ''}${free(i) ? '' : ' · 🔒'}</small></button>`; }).join('');
   show('select');
 }
 function openWorlds() {
@@ -811,6 +925,46 @@ function poly(pts, fill, stroke, lw = 1) {
 const INKS = { k: '#17142a', w: '#ffffff', c: '#d5dbe8', C: '#8d97ad', o: '#ff8a1f', O: '#c95c0c', g: '#7be05a', G: '#2f8f3a', r: '#e8364a', R: '#97182c', y: '#ffe14d', Y: '#d9a520',
   b: '#4a8fe8', B: '#1f4f9c', p: '#8a5fd0', P: '#41306b', n: '#b5713c', N: '#5d3820', s: '#eab98a', t: '#3ad0c0', T: '#14807a', m: '#ff7ab0' };
 const ART = {
+  dino: ['.....o', '...o.o', '..oggg', '.ogggg', '..wwgg', 'o.wkgg', '.ggggg', 'gggggk', 'gggggg', 'Gwkwkw', 'GRRRRR', '.gwgwg', '..gggg', 'w.gyyy', '.ggyyy', '..gyyy', '.ggg.g', '.wgw..'],
+  ovoDino: ['....ww', '...www', '..wggw', '.wwggw', '.wwwww', 'wwwwww', 'wgkkww', 'wwkwww', 'wwwwww', '.ggwwk', '..ccww'],
+  pirata: ['.kkkkk', 'kkkkkk', 'kkkwww', 'kkkkww', '.rrrrr', '.sssss', '.skkss', '.skkss', '.sssss', '..NNkk', '..NNNN', '...NNN'],
+  papagaio: ['...rrr', '..rrrr', '..rwwr', '..rwkr', '..rryy', 'b.rryk', 'bbrrry', 'yybrrr', 'gyyrrr', '.gyrrr', '..ggrr', '...y.b'],
+  bandido: ['...NNN', '..NNNN', '..yyyy', 'NNNNNN', '..ssss', '..skks', '..ssss', '.rrrrr', '.rwrrr', '..rrwr', '...rrr', '....rr'],
+  cobra: ['...ggg', '..gggg', '..gyyg', '..gykg', '..gggg', '...ggr', '...gyr', '...gyy', '.ggggg', 'ggyygg', 'GggGGg', '.GGGGG'],
+  cupcake: ['.....r', '....rr', '...mmm', '..mmwm', '.mmmmm', 'mmymmm', 'mmmmtm', '.nNnnn', '.nkknn', '.nNknn', '..nnkk', '..nNnn'],
+  bala: ['......', 'p....p', 'pp.ppp', 'mpppww', 'pmpwpp', 'mppkkp', 'pmpkpp', 'mppppk', 'pp.ppp', 'p....p'],
+  daruma: ['...rrr', '..rrrr', '.rrRrr', 'rrssss', 'rskkks', 'rswwss', 'rswkss', 'rrssss', 'rrrskk', 'ryrrrr', '.ryyyr', '..RRRR'],
+  sapo: ['.ggg..', 'gwwg..', 'gwkggg', 'gggggg', 'gggggg', 'gmgggg', 'ggkkkk', '.gyyyy', 'ggyyyy', 'gG.yyy', 'GGG...'],
+  robo: ['.....r', '.....C', '.ccccc', 'cCCCCC', 'cCktkk', 'cCkttk', 'cCCCCC', 'cCwkwk', '.ccccc', 'C.CCCC', 'C.CCyr', '..C..C'],
+  drone: ['tttt..', '.C....', '.CCccc', '..cccc', '.cckkk', '.cckrr', '.cckkk', '..cccc', '...CCC', '..y...'],
+  palhaco: ['....bb', '....by', '...bbb', 'oo.www', 'ooowww', 'oowbbw', 'oowkww', '.owwwr', '..wrrr', '..wrkk', '..wwrr', '.ymymy'],
+  bolaCirco: ['...rrr', '..rrww', '.rrwww', 'rrwwbb', 'rkkwbb', 'rkwwbb', 'rrwwbb', 'rrwwkk', '.rrwwb', '..rrww', '...rrr'],
+  macaco: ['...NNN', '..NNNN', 'ssNNNN', 'sNsssN', 'sskkss', '.Nskss', '.sssss', '.ssskk', '..skkk', '..NNNN', 'N.Nsss', '.NNsss'],
+  jacare: ['.GG...', 'GwwG..', 'GwkGGG', 'GGGGGG', '.GGgGG', '..GGGG', '..GkGG', '..wGGw', '..rrrr', '..wrrw', '..GGGG', '.GG.GG'],
+  ovo: ['....mm', '...mmm', '..yyyy', '..ymyy', '.tttt.t'.slice(0, 5) + 't', '.twwtt', 'ptwktt', 'pppppp', 'pwppwp', '.ttttk', '..yyyy', '...mmm'],
+  coelho: ['..ww..', '..wmw.', '..wmw.', '..wmw.', '..wwww', '.wwwww', '.wkkww', '.wkwww', '.wmwwm', '.wwwwk', '..wwcc', '.wwwww'],
+  milho: ['....yy', '...yYy', '...yyY', '..yYyy', '..ykky', '..ykYy', 'g.yyyy', 'g.yYkk', 'ggYyyY', 'gggyYy', '.gGggy', '..GGgg'],
+  galinha: ['....rr', '...rrr', '...www', '..wwww', '..wkww', '..wwoo', '...wor', 'c.wwww', 'ccwwww', 'ccwwww', '.cwwww', '...o..'],
+  vulcao: ['.....yoo', '....o.yo', '....NNoo', '...NNnoy', '...NnnNo', '..NNnnNo', '..NnNnnn', '.NNnnNnn', '.NnnNnnn', 'NNnNnnnn', 'GGGGGGGG'],
+  samambaia: ['......gg', '.gg..gG.', 'gGgg.gG.', 'G..gggG.', '.gg..ggG', 'gGggg.gG', 'G..Ggggg', '.....Ggg', '......GG'],
+  navio: ['.......k', '......kk', '.......N', '...wwwwN', '..wwwwkN', '..wwwkkN', '..wwwwkN', '...wwwwN', '.......N', 'nn.....N', 'nnnnnnnn', '.nyynyyn', '.NNNNNNN', '..NNNNNN', 'bbwbbwbb'],
+  palmeira: ['...ggg..', '.ggGGggg', 'gG..ggGg', 'G.gggggG', '.gG..Gnn', '.G...NNn', '......nN', '......nn', '......nN', '......nn', '......nN', '..yyyyyy'],
+  barril: ['..nnnnn', '.NNNNNN', '.nnNnnN', 'nnnNnnN', 'CCCCCCC', 'nnnNnnN', 'nnnNnnN', 'nnnNnnN', 'CCCCCCC', '.nnNnnN', '..NNNNN'],
+  pirulito: ['...mmmm', '..mmwww', '.mmwwmm', 'mmwwmmw', 'mwwmmww', 'mwwmmwm', 'mmwwmmm', '.mmwwww', '..mmmmm', '......w', '......c', '......w', '......c', '......w'],
+  sorvete: ['.....r', '...www', '..wwww', '..mmmm', '.mmwmm', '.mmmmm', '.ttttt', '.ttwtt', '..nNnn', '..nnNn', '...nnN', '...nNn', '....nn', '.....n'],
+  torii: ['rr......', 'rrrrrrrr', '.RRRRRRR', '...rr...', '..rrrrrr', '..RRRRRR', '...rr...', '...rr...', '...rr...', '...rr...', '...rr...', '...rr...', '..kkk...'],
+  cerejeira: ['....mmmm', '..mmmwmm', '.mmwmmmm', 'mmmmmmwm', 'mwmmNmmm', '.mmmNNmm', '..mm.NNm', '......NN', '......NN', '......Nn', '......Nn', '..gggggg'],
+  lanterna: ['....kk', '....kk', '..kkkk', '..rrrr', '.rryrr', '.RRRRR', '.rryyr', '.RRRRR', '.rryrr', '..rrrr', '..kkkk', '....yy', '....yy'],
+  engrenagem: ['.....cc', '..c..cc', '.cccccc', '..cCCCC', '..cCccc', 'cccCc..', 'cccCc..', '..cCccc', '..cCCCC', '.cccccc', '..c..cc', '.....cc'],
+  antenaTorre: ['......r', '.t....C', 't..t..C', 't.t..CC', 't..t.C.', '.t...CC', '....CC.', '....C.C', '....CCC', '...CC..', '...C.CC', '..CCCCC'],
+  tenda: ['.......r', '......yy', '.......C', '......rr', '....rrww', '..rrrwww', 'rrrwwwrr', 'yyyyyyyy', '.rrwwrrk', '.rrwwrkk', '.rrwwrkk', '.rrwwrkk'],
+  balao: ['...rrr', '..rwrr', '.rwrrr', '.rrrrr', '.rrrrr', '..rrrr', '...RRR', '.....R', '.....c', '.....c', '.....c', '....cc'],
+  totem: ['.nnnnnn', '.nNNNNN', 'rnnwwnn', 'rnnwknn', '.nnnnnN', '.nnkwkw', '.tttttt', 'ytttttt', 'yttkytt', '.tttttt', '.ttkkkk', '.NNNNNN'],
+  cesta: ['....nnn', '..nn...', '.n.mm.y', '.nmmmyy', '.nmwmyw', 'nnnnnnn', 'NnNnNnN', '.nNnNnN', '.NnNnNn', '..NNNNN'],
+  flor: ['....mm', '..m.mm', '.mmmmm', '.mmmyy', '...myy', '.mmmmm', '..m.mm', '.....g', '.gg..g', '..gg.g', '...ggg', '.....g'],
+  fogueira: ['.......o', '....o.oo', '....oooy', '...ooyyy', '...oyyyw', '..ooyyww', '..ooyyww', '.nnooyyy', '.NNNNoyy', 'nnnNNNNN', '.NNNnnnn'],
+  balaoJunino: ['.....yy', '....yyr', '...yyrr', '..bbbrr', '.bbbbww', '.ggggww', '..gggyy', '...rryy', '....rry', '.....oy', '......o'],
+  espantalho: ['......yy', '.....yyy', '....rrrr', '..yyyyyy', '.....sss', '.....sks', '.....skk', 'y.....ss', 'yybbrbbr', 'y.brbbrb', '....bbrb', '....rbbr', '....NNNN', '.......N', '.......N'],
   abobora: ['.....G', '....GG', '..oooO', '.ooOoo', 'ookkoO', 'ookykO', 'ooOooo', 'okooOo', 'okkykk', '.ookkk', '..oOoO'],
   fantasma: ['...www', '..wwww', '.wwwww', '.wwkkw', '.wwkkw', '.wmwww', '.wwwwk', '.wwwwk', 'wwwwww', 'wwcwwc', 'w..w.w'],
   alien: ['..gggg', '.ggggg', 'gggggg', 'gkkggg', 'gkkkgg', 'gwkkkg', '.gkkgg', '.ggggG', '..ggGG', '...ggg', '..gGgg', '..g.g.'],
@@ -875,6 +1029,7 @@ function ambient(T, front) { // o clima de cada mundo: neve, brasas, bolhas, mor
     if (T.fx === 'neve') { y = frac(a + t * v) * Hh; x += Math.sin(t + i) * 6; ctx.fillStyle = 'rgba(255,255,255,.85)'; const r = 1 + (i % 2); ctx.fillRect(Math.round(x), Math.round(y), r, r); }
     else if (T.fx === 'brasa') { y = (1 - frac(a + t * v * 1.6)) * Hh; x += Math.sin(t * 2 + i) * 5; ctx.fillStyle = i % 3 ? '#ff8a1f' : '#ffe14d'; ctx.fillRect(Math.round(x), Math.round(y), 1 + i % 2, 1 + i % 2); }
     else if (T.fx === 'poeira') { x = frac(b + t * v * 2) * W; y += Math.sin(t + i) * 4; ctx.fillStyle = 'rgba(255,225,150,.5)'; ctx.fillRect(Math.round(x), Math.round(y), 3, 1); }
+    else if (T.fx === 'cai') { y = frac(a + t * v) * Hh; x += Math.sin(t * 1.5 + i) * 8; ctx.fillStyle = T.fxCor[i % T.fxCor.length]; ctx.fillRect(Math.round(x), Math.round(y), 2 + (i % 2), 2); }
     else if (front) continue;
     else if (T.fx === 'estrela') { ctx.fillStyle = Math.sin(t * 2 + i * 3) > .2 ? '#ffffff' : '#7f8fd0'; ctx.fillRect(Math.round(x), Math.round(y), 1 + (i % 5 === 0), 1 + (i % 5 === 0)); }
     else if (T.fx === 'bolha') { y = (1 - frac(a + t * v)) * Hh; x += Math.sin(t + i) * 4; ctx.strokeStyle = 'rgba(190,245,255,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 1.5 + i % 3, 0, 7); ctx.stroke(); }
@@ -1138,6 +1293,12 @@ function drawGolfer() {
   else if (cap === 'noel') { tri([[-2.8, .9], [2.8, .9], [f * -2.6, -3]], '#d8344b'); R(hx0 - u * 3.1, top + u * .5, u * 6.2, u * 1.1, '#ffffff', 1); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx0 - f * u * 2.7, top - u * 2.9, u * .8, 0, 7); ctx.fill(); ctx.stroke(); }
   else if (cap === 'antena') for (const d of [-1, 1]) { R(hx0 + d * u * 1.4 - u * .2, top - u * 1.8, u * .4, u * 2.4, INK); ctx.fillStyle = '#7dff5a'; ctx.beginPath(); ctx.arc(hx0 + d * u * 1.4, top - u * 2.1, u * .7, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke(); }
   else if (cap === 'chifres') for (const d of [-1, 1]) tri([[d * 1, .4], [d * 2.5, 1.2], [d * 2.7, -2]], '#e8364a');
+  else if (cap === 'pirata') { tri([[-3.8, .8], [3.8, .8], [2, -1.6], [0, -2.4], [-2, -1.6]], '#252a38'); R(hx0 - u * .6, top - u * 1.2, u * 1.2, u * 1.1, '#ffffff'); }
+  else if (cap === 'cowboy') { R(hx0 - u * 2.1, top - u * 1.8, u * 4.2, u * 2.6, '#8a5232', 1); R(hx0 - u * 4.2, top + u * .5, u * 8.4, u * .9, '#8a5232', 1); R(hx0 - u * 2, top - u * .1, u * 4, u * .6, '#e8364a'); }
+  else if (cap === 'cone') tri([[-4.2, 1.2], [4.2, 1.2], [0, -2.2]], '#e8cf8a');
+  else if (cap === 'cartola') { R(hx0 - u * 2, top - u * 3.2, u * 4, u * 4, '#252a38', 1); R(hx0 - u * 3.4, top + u * .6, u * 6.8, u * .8, '#252a38', 1); R(hx0 - u * 1.9, top - u * .4, u * 3.8, u * .8, '#e8364a'); }
+  else if (cap === 'orelhas') for (const d of [-1, 1]) { R(hx0 + d * u * 1.5 - u * .7, top - u * 3.6, u * 1.4, u * 4.2, '#ffffff', 1); R(hx0 + d * u * 1.5 - u * .25, top - u * 2.9, u * .5, u * 2.8, '#ff8fc0'); }
+  else if (cap === 'palha') { R(hx0 - u * 2, top - u * 1.2, u * 4, u * 2, '#e8c25a', 1); R(hx0 - u * 4, top + u * .5, u * 8, u * .8, '#e8c25a', 1); R(hx0 - u * 1.9, top, u * 3.8, u * .5, '#e8364a'); }
   if (front) arms();
 }
 function drawGuide() {
