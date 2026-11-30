@@ -1,11 +1,11 @@
 // Deixa o Fliperama instalável e jogável sem internet.
 // Páginas: sempre pergunta ao servidor se há versão nova (ignora o cache do navegador) e só usa a cópia salva se estiver offline.
 // Imagens, fontes e demais arquivos: serve do cache e atualiza em segundo plano.
-const V = 'fliperama-v25';
-const BASE = ['./', 'index.html', 'style.css?v=25', 'games.js?v=25', 'ranking-config.js?v=25', 'cloud.js?v=25', 'radio.js?v=25', 'engaja.js?v=25', 'manifest.webmanifest',
+const V = 'fliperama-v26';
+const BASE = ['./', 'index.html', 'style.css?v=26', 'games.js?v=26', 'ranking-config.js?v=26', 'cloud.js?v=26', 'radio.js?v=26', 'engaja.js?v=26', 'manifest.webmanifest',
   'assets/banner.webp', 'assets/icon-192.png', 'assets/icon-512.png',
   'games/coletor-estelar/index.html', 'games/memoria-cores/index.html', 'games/sudoku/index.html',
-  'games/role-neon/index.html', 'games/mira-afiada/index.html', 'games/golfe-nuvens/index.html', 'games/racha-turbo/index.html', 'games/bloomblast/index.html', 'games/starlit-swarm/index.html'];
+  'games/role-neon/index.html', 'games/mira-afiada/index.html', 'games/golfe-nuvens/index.html', 'games/racha-turbo/index.html', 'games/bloomblast/index.html', 'games/starlit-swarm/index.html', 'games/garrafao-95/index.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

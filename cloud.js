@@ -14,6 +14,7 @@
 
   // Que chaves cada jogo usa e como vira pontuação do ranking.
   const GAMES = {
+    'garrafao-95':     { keys: ['garrafao.recorde', 'garrafao.time'], pontos: d => +((val(d, 'garrafao.recorde') || {}).pontos) || 0, unidade: 'pts' },
     'starlit-swarm':   { keys: ['starlit.best', 'starlit.dust'], pontos: d => +val(d, 'starlit.best') || 0, unidade: 'pts' },
     'bloomblast':      { keys: ['bb_best', 'bb_settings'], pontos: d => +val(d, 'bb_best') || 0, unidade: 'pts' },
     'racha-turbo':     { keys: ['racha.recorde', 'racha.moedas', 'racha.carros', 'racha.carro'], pontos: d => +((val(d, 'racha.recorde') || {}).pontos) || 0, unidade: 'pts' },

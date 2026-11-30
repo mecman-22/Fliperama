@@ -20,6 +20,20 @@ window.MOODS = [
 
 window.GAMES = [
   {
+    id: "garrafao-95",
+    title: "Garrafão 95",
+    description: "Basquete arcade 2 contra 2 com cara de anos 90, em pixel art 32 bits: enterradas, tocos, bolas de três e o Embalo. Vença um time atrás do outro!",
+    tags: ["Esporte", "Arcade"],
+    moods: ["adrenalina", "rapido"],
+    controls: "Setas / WASD movem, Espaço arremessa (solte no alto do pulo) ou dá toco, K passa ou rouba, Shift turbo. No celular, direcional e botões",
+    devices: "Computador e celular",
+    players: "1 jogador",
+    color: "#19c5c0",
+    emoji: "🏀",
+    featured: true,
+    added: "2026-11-30"
+  },
+  {
     id: "starlit-swarm",
     title: "Starlit Swarm",
     description: "Shooter de formação em neon: a frota balança, mergulha e atira. Combos, power-ups, fases bônus e a chefona Mãe-Colmeia a cada 5 ondas.",
