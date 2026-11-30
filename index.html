@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Rubik:wght@400;600;700&family=Sedgwick+Ave+Display&display=swap">
-  <link rel="stylesheet" href="style.css?v=29">
+  <link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
   <div class="site-bg" aria-hidden="true"></div>
@@ -145,11 +145,11 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="games.js?v=29"></script>
-  <script src="ranking-config.js?v=29"></script>
-  <script src="cloud.js?v=29"></script>
-  <script src="radio.js?v=29" defer></script>
-  <script src="engaja.js?v=29" defer></script>
+  <script src="games.js?v=30"></script>
+  <script src="ranking-config.js?v=30"></script>
+  <script src="cloud.js?v=30"></script>
+  <script src="radio.js?v=30" defer></script>
+  <script src="engaja.js?v=30" defer></script>
   <script>
     const games = window.GAMES || [];
     const moods = window.MOODS || [];
@@ -191,7 +191,7 @@
       'starlit-swarm':   () => { const b = +raw('starlit.best'); return b ? b.toLocaleString('pt-BR') + ' pts' : ''; },
       'bloomblast':      () => { const b = +raw('bb_best'); return b ? b.toLocaleString('pt-BR') + ' pts' : ''; },
       'racha-turbo':     () => { const r = raw('racha.recorde'); return r ? r.pontos.toLocaleString('pt-BR') + ' pts · ' + r.corridas + (r.corridas === 1 ? ' corrida' : ' corridas') : ''; },
-      'golfe-nuvens':    () => { const r = raw('golfe.recorde'); return r ? r.pontos + ' pts (' + r.tacadas + ' tacadas)' : ''; },
+      'golfe-nuvens':    () => { const l = [raw('golfe.recorde'), ...Object.values(raw('golfe.mundos') || {})].filter(Boolean); return l.length ? l.reduce((a, r) => a + r.pontos, 0) + ' pts · ' + l.length + (l.length === 1 ? ' mundo' : ' mundos') : ''; },
       'mira-afiada':     () => {
         const r = raw('mira.recordes') || {}, p = [];
         if (r.rajada) p.push('Rajada ' + r.rajada + ' pts');

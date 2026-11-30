@@ -73,6 +73,12 @@
     .tag { font-size: 16px; }
     .holes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  .worlds { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+  .wb { font: inherit; text-align: left; color: #fff; cursor: pointer; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 10px;
+    background: var(--w); box-shadow: 0 4px 0 var(--ink); text-shadow: 1px 1px 0 #000; }
+  .wb:hover, .wb:focus-visible { filter: brightness(1.15); outline: 3px solid var(--yellow); }
+  .wb b, .wb small { display: block; } .wb b { font-size: 18px; } .wb i { font-style: normal; font-size: 26px; }
+  .holes h3 { grid-column: 1 / -1; margin: 10px 0 0; text-align: left; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -99,7 +105,7 @@
     <p class="sub">Ajude o Pipo, o golfista das nuvens! Acerte a bola nos bichinhos da pista para abrir o buraco e termine com o menor número de tacadas.</p>
     <div class="stats" id="m-stats"></div>
     <div class="btns">
-      <button class="b pink" id="play">▶ Jogar a rodada</button>
+      <button class="b pink" id="play">▶ Jogar</button>
       <button class="b" id="practice">🎯 Treinar um buraco</button>
       <button class="b ghost" id="how">❔ Como jogar</button>
     </div>
@@ -115,8 +121,16 @@
       <li><b>⛳ Rasteira / ☁️ Por cima:</b> a tacada por cima pula água e blocos.</li>
       <li><b>O buraco abre</b> só depois que todos os bichinhos forem derrubados.</li>
       <li><b>Poderes:</b> a <b>Molinha</b> (rosa) dá o <b>Pulo</b> e o <b>Pedrisco</b> (cinza) dá o <b>Freio</b>. Use com Espaço ou ⚡ enquanto a bola rola.</li>
-      <li><b>Pista:</b> areia freia, gelo escorrega, setas empurram, cogumelos quicam e portais teletransportam. Cair na água custa 1 tacada.</li>
+      <li><b>Pista:</b> areia freia, gelo escorrega, setas empurram, cogumelos quicam e portais teletransportam. Cair na água, na lava ou na gosma custa 1 tacada.</li>
     </ul>
+    <div class="btns"><button class="b" data-back>← Voltar</button></div>
+  </div>
+</div>
+
+<div class="screen" id="worlds" hidden>
+  <div class="panel">
+    <h2>Escolha o mundo</h2>
+    <div class="worlds" id="w-list"></div>
     <div class="btns"><button class="b" data-back>← Voltar</button></div>
   </div>
 </div>
@@ -228,8 +242,197 @@ const LEVELS = [
     '##ss####aaa#',
     '##ss#f##aaa#',
     '#>>>>###aaaH',
-    '############'] }
+    '############'] },
+
+  // Halloween
+  { w: 'halloween', name: 'Abóbora Gigante', par: 3, map: [
+    '....##....',
+    '.########.',
+    '#XX####XX#',
+    'T########e',
+    '####o#####',
+    '##XXXXXX##',
+    '.###m###H.'] },
+  { w: 'halloween', name: 'Cemitério', par: 3, map: [
+    'T##X##X##e',
+    '##########',
+    '#X##X##X##',
+    '##m#####s#',
+    'X##X##X#ss',
+    '#e#####ssH'] },
+  { w: 'halloween', name: 'Casa Assombrada', par: 4, map: [
+    'T#1.....e',
+    '###.X###X',
+    '#p#.##o##',
+    '###.#2###',
+    '....X###X',
+    '....e##H#'] },
+  // Alienígenas
+  { w: 'alien', name: 'Disco Voador', par: 3, map: [
+    '....###....',
+    '...#e###...',
+    '.#########.',
+    'T##o###o##H',
+    '.####e####.',
+    '...#####...'] },
+  { w: 'alien', name: 'Raio Abdutor', par: 3, map: [
+    'T##>>>>e#',
+    '###XXXX##',
+    '###XXXXvv',
+    'e##XXXXvv',
+    'H##<<<<##'] },
+  { w: 'alien', name: 'Gravidade Zero', par: 4, map: [
+    'Tiiii.e##',
+    'iiii1.###',
+    'iieii.#2#',
+    'iiiii.###',
+    '......p#H'] },
+  // Natal
+  { w: 'natal', name: 'Árvore de Natal', par: 4, map: [
+    '....e....',
+    '...###...',
+    '..#####..',
+    '...###...',
+    '..##o##..',
+    '.#######.',
+    '..#####..',
+    '.###e###.',
+    '#########',
+    '...###...',
+    '...T#H...'] },
+  { w: 'natal', name: 'Lago Congelado', par: 3, map: [
+    'T#iiiiii#e',
+    '##iiXXii##',
+    '##iiXXii##',
+    'e#iiiiii#H'] },
+  { w: 'natal', name: 'Entrega de Presentes', par: 4, map: [
+    'T##aaa##e',
+    '###aaa###',
+    '#X#####X#',
+    '###aaa#m#',
+    'f##aaa##H'] },
+  // Caminho da Luz
+  { w: 'luz', name: 'Estrela de Belém', par: 4, map: [
+    '....H....',
+    '...###...',
+    '.#######.',
+    'e###o###e',
+    '.#######.',
+    '...###...',
+    '....T....'] },
+  { w: 'luz', name: 'Sobre as Águas', par: 3, map: [
+    'T##aa###aa#e',
+    '###aa#e#aa##',
+    '###aa###aa#H'] },
+  { w: 'luz', name: 'Caminho da Cruz', par: 4, map: [
+    '...###...',
+    '...#H#...',
+    '...###...',
+    '#########',
+    'e#######e',
+    '#########',
+    '...###...',
+    '...###...',
+    '...#T#...'] },
+  // Inferno
+  { w: 'inferno', name: 'Rio de Lava', par: 3, map: [
+    'T###aa##e',
+    '##X#aa#X#',
+    '####>>###',
+    '#X##aa#X#',
+    'e###aa##H'] },
+  { w: 'inferno', name: 'Tridente', par: 5, map: [
+    '#e#..#e#..#H#',
+    '###..###..###',
+    '###..###..###',
+    '#############',
+    '######o######',
+    '.....###.....',
+    '.....###.....',
+    '.....#T#.....'] },
+  { w: 'inferno', name: 'Trono do Diabo', par: 5, map: [
+    'e##aaaa##e',
+    '##XXaaXX##',
+    '##m####s##',
+    'aaXX##XXaa',
+    'aa######aa',
+    'f##XXXX##H',
+    '###T######'] },
+  // Egito
+  { w: 'egito', name: 'Grande Pirâmide', par: 4, map: [
+    '.....H.....',
+    '....###....',
+    '...##e##...',
+    '..###X###..',
+    '.####o####.',
+    'e#########e',
+    '#####T#####'] },
+  { w: 'egito', name: 'Tempestade de Areia', par: 4, map: [
+    'T##ssss##e',
+    '###s##s###',
+    'ss#s##s#ss',
+    '#m#s##s###',
+    'e##ssss##H'] },
+  { w: 'egito', name: 'Câmara Secreta', par: 4, map: [
+    'T##X1....',
+    '##e####..',
+    '..XX##p..',
+    '.........',
+    '..e##X##.',
+    '..##2###H'] },
+  // Fundo do Mar
+  { w: 'mar', name: 'Peixão', par: 4, map: [
+    '#...####..',
+    '##.######.',
+    'e#####o##H',
+    '##.######.',
+    'T#..#e##..'] },
+  { w: 'mar', name: 'Correnteza', par: 3, map: [
+    'T#>>>>>#e',
+    '##aaaaa##',
+    'e#<<<<<##',
+    '##aaaaa##',
+    '##>>>>>#H'] },
+  { w: 'mar', name: 'Tesouro Afundado', par: 4, map: [
+    'T##a##a##e',
+    '##oa##a###',
+    '#####f####',
+    'X#XXa#aX##',
+    '##e#a##m#H'] }
 ];
+
+// ---------- Mundos ----------
+// top/areia/gelo/agua: cores do piso · lado: laterais da ilha · bloco: [frente, lado, topo, topo2, contorno]
+// bicho: aparência do parado e do andarilho · deco: enfeites do fundo · fx: o que cai ou flutua na tela
+const WORLDS = [
+  { id: 'nuvens', name: 'Nuvens', icon: '⛅', bg: '#344D77', top: ['#FFD34B', '#F4C53A'], areia: ['#FF9A73', '#F58C63'], gelo: ['#C7D3EA', '#B6C4E0'], agua: '#24365a', onda: 'rgba(255,255,255,.55)',
+    lado: ['#FF7241', '#d9562a', '#b8461f'], faixa: '#C55A82', borda: '#d9a520', bloco: ['#C55A82', '#9c4167', '#dc85a6', '#d37799', '#6e2a48'], poste: ['#FF7241', '#b8461f', '#ffffff', '#C55A82'],
+    bandeira: '#C55A82', caiu: '💦 Caiu na água!', deco: [] },
+  { id: 'halloween', name: 'Halloween', icon: '🎃', bg: '#2b1845', top: ['#8a6bb0', '#7c5da3'], areia: ['#6d5a4a', '#5f4d3f'], gelo: ['#bfe0d0', '#a9cfbd'], agua: '#3f8f2a', onda: 'rgba(200,255,120,.7)',
+    lado: ['#4a2f63', '#3a234f', '#26143a'], faixa: '#ff8a1f', borda: '#ff8a1f', bloco: ['#6b7280', '#525866', '#9aa2b1', '#8c94a3', '#2b2f3a'], poste: ['#ff8a1f', '#a84a0c', '#3a234f', '#7dff5a'],
+    bandeira: '#ff8a1f', caiu: '🧪 Caiu na gosma!', bicho: ['abobora', 'fantasma'], cor: '#ff8a1f', deco: ['lapide', 'abobora', 'fantasma', 'arvoreSeca'], fx: 'morcego', chapeu: 'bruxa' },
+  { id: 'alien', name: 'Alienígenas', icon: '👽', bg: '#0b1030', top: ['#4fb8a8', '#43a899'], areia: ['#8d7ac9', '#7d6abb'], gelo: ['#9fe8ff', '#86d8f2'], agua: '#7a1fa8', onda: 'rgba(255,150,255,.7)',
+    lado: ['#39427a', '#2c3463', '#1b2148'], faixa: '#7dff5a', borda: '#b6ff8a', bloco: ['#7c88a8', '#5d688a', '#b9c4e0', '#a9b5d4', '#262d4d'], poste: ['#7dff5a', '#2f8f2a', '#b9c4e0', '#c04dff'],
+    bandeira: '#7dff5a', caiu: '☄️ Caiu na energia cósmica!', bicho: ['alien', 'disco'], cor: '#7dff5a', deco: ['disco', 'planeta', 'alien', 'planeta'], fx: 'estrela', chapeu: 'antena' },
+  { id: 'natal', name: 'Natal', icon: '🎄', bg: '#1f4a5c', top: ['#f4fbff', '#e1eff8'], areia: ['#c9dbe8', '#b9cddd'], gelo: ['#a6dcf5', '#8fcdea'], agua: '#1d6fa3', onda: 'rgba(255,255,255,.8)',
+    lado: ['#8a5a3c', '#6f4630', '#4d2f20'], faixa: '#ffffff', borda: '#d8344b', bloco: ['#c9283f', '#9c1b30', '#e8556a', '#dd465c', '#5c0f1c'], poste: ['#d8344b', '#8c1628', '#ffffff', '#2f9a4a'],
+    bandeira: '#d8344b', caiu: '🥶 Caiu na água gelada!', bicho: ['boneco', 'biscoito'], cor: '#ffffff', deco: ['pinheiro', 'presente', 'boneco', 'pinheiro'], fx: 'neve', chapeu: 'noel' },
+  { id: 'luz', name: 'Caminho da Luz', icon: '✝️', bg: '#5b8fc7', top: ['#fff3cf', '#f8e7b4'], areia: ['#e6c184', '#dab375'], gelo: ['#e8f4ff', '#d5e8fa'], agua: '#2c78b8', onda: 'rgba(255,255,255,.8)',
+    lado: ['#d9a95c', '#bf8f45', '#946a2c'], faixa: '#ffffff', borda: '#e0b53a', bloco: ['#d6cbb5', '#b8ab92', '#f3ecdc', '#e9e0cc', '#7d7058'], poste: ['#ffd84a', '#b98a12', '#fffaf0', '#e0b53a'],
+    bandeira: '#ffffff', caiu: '🌊 Caiu na água!', bicho: ['sombra', 'sombra2'], cor: '#fff3b0', deco: ['jesus', 'estrela', 'cruz', 'pomba'], fx: 'luz' },
+  { id: 'inferno', name: 'Inferno', icon: '😈', bg: '#3a0a12', top: ['#8f4a42', '#813f39'], areia: ['#4d3a3a', '#423131'], gelo: ['#d9a0a0', '#c98f8f'], agua: '#ff6a00', onda: 'rgba(255,240,90,.9)',
+    lado: ['#4a1a1a', '#381212', '#220808'], faixa: '#ff5a1f', borda: '#ff9a2e', bloco: ['#4a3038', '#33202a', '#70505a', '#64464f', '#1c0c12'], poste: ['#ffb02e', '#c2410c', '#4a3038', '#ff3e2e'],
+    bandeira: '#ff9a2e', caiu: '🔥 Caiu na lava!', bicho: ['diabinho', 'caveira'], cor: '#ff9a2e', deco: ['diabo', 'chama', 'caveira', 'chama'], fx: 'brasa', chapeu: 'chifres' },
+  { id: 'egito', name: 'Egito', icon: '🐫', bg: '#1f6f78', top: ['#f2cf7e', '#e8c26c'], areia: ['#d9974a', '#cc8a3f'], gelo: ['#cfe9e4', '#bcdcd6'], agua: '#1f8fa8', onda: 'rgba(255,255,255,.7)',
+    lado: ['#c98f4a', '#ab7638', '#7d5325'], faixa: '#2f6fd0', borda: '#2f6fd0', bloco: ['#d6a552', '#b3853c', '#f0c878', '#e6bb68', '#6b4a1c'], poste: ['#2fb8a0', '#14705f', '#f0c878', '#2f6fd0'],
+    bandeira: '#2f6fd0', caiu: '🐊 Caiu no rio!', bicho: ['mumia', 'escaravelho'], cor: '#ffe9a8', deco: ['piramide', 'sol', 'mumia', 'cacto'], fx: 'poeira' },
+  { id: 'mar', name: 'Fundo do Mar', icon: '🐠', bg: '#0f5a8a', top: ['#ffe3a6', '#f5d692'], areia: ['#d9a878', '#cb9a6b'], gelo: ['#b8f0ee', '#a0e2e0'], agua: '#0a2f5c', onda: 'rgba(120,230,255,.7)',
+    lado: ['#e0788f', '#c25f78', '#8f3f56'], faixa: '#ffd0da', borda: '#ff8fa8', bloco: ['#b06ac0', '#8c4f9c', '#d394e0', '#c885d6', '#4f2560'], poste: ['#ff6f91', '#b33459', '#ffe3a6', '#3ad0c0'],
+    bandeira: '#ff6f91', caiu: '🌀 Caiu no abismo!', bicho: ['caranguejo', 'baiacu'], cor: '#8ff0ff', deco: ['bau', 'alga', 'baiacu', 'alga'], fx: 'bolha' }
+];
+for (const l of LEVELS) l.w = l.w || 'nuvens';
+for (const w of WORLDS) { w.from = LEVELS.findIndex(l => l.w === w.id); w.n = LEVELS.filter(l => l.w === w.id).length; }
+const worldOf = i => WORLDS.find(w => w.id === LEVELS[i].w);
 
 // ---------- Física ----------
 const R = .22, PR = .28, ER = .3, VMAX = 9, GRAV = 22, REST = .72, BLOCK = .8;
@@ -256,7 +459,7 @@ function loadHole(idx) {
       if (c === '1' || c === '2') warps[c] = { x: cx, y: cy };
     }
   }
-  return { idx, L, grid, w, h, enemies, posts, warps, tee, hole, open: enemies.length === 0, shots: 0, power: null,
+  return { idx, L, W: worldOf(idx), grid, w, h, enemies, posts, warps, tee, hole, open: enemies.length === 0, shots: 0, power: null,
            from: { x: tee.x, y: tee.y, z: 0 } };
 }
 function tile(i, j) { return (j < 0 || i < 0 || j >= H.h || i >= H.w) ? '.' : H.grid[j][i]; }
@@ -318,8 +521,9 @@ function startHole(idx) {
   H = loadHole(idx);
   B = { x: H.tee.x, y: H.tee.y, z: 0, vx: 0, vy: 0, vz: 0 };
   lob = false; warpLock = false; parts.length = 0;
-  aimDefault(); placeGolfer(false); layout(); state = 'aim'; show(null); hud();
-  $('t-name').textContent = `${idx + 1}. ${H.L.name}`;
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  aimDefault(); placeGolfer(false); show(null); hud(); layout(); state = 'aim';
+  $('t-name').textContent = `${H.W.icon} ${idx - H.W.from + 1}. ${H.L.name}`;
   $('t-hint').textContent = H.enemies.length ? 'Derrube os bichinhos!' : 'Para o buraco!';
 }
 function aimDefault() {
@@ -393,8 +597,8 @@ function update(dt) {
     } else if (t !== '1' && t !== '2') warpLock = false;
     // água
     if (grounded && t === 'a') {
-      burst(B.x, B.y, 0, '#a9b8d6', 16); beep(260, .3, 'sawtooth', .04, 80);
-      H.shots++; toast('💦 Caiu na água! +1 tacada');
+      burst(B.x, B.y, 0, H.W.id === 'nuvens' ? '#a9b8d6' : H.W.agua, 16); beep(260, .3, 'sawtooth', .04, 80);
+      H.shots++; toast(H.W.caiu + ' +1 tacada');
       B.x = H.from.x; B.y = H.from.y; B.z = H.from.z; B.vx = B.vy = B.vz = 0; return stopBall();
     }
     // buraco
@@ -408,7 +612,7 @@ function update(dt) {
 }
 function knock(e) {
   e.alive = false; B.vx *= .85; B.vy *= .85;
-  burst(e.x, e.y, .3, e.k === 'p' ? '#FF7241' : e.k === 'f' ? '#8fa1c4' : '#C55A82', 14, 3);
+  burst(e.x, e.y, .3, e.k === 'p' ? '#FF7241' : e.k === 'f' ? '#8fa1c4' : H.W.cor || '#C55A82', 14, 3);
   beep(600, .06, 'square', .05, 900);
   if (e.k === 'p') { H.power = 'pulo'; toast('🌀 Ganhou o poder Pulo!'); }
   if (e.k === 'f') { H.power = 'freio'; toast('🪨 Ganhou o poder Freio!'); }
@@ -436,12 +640,12 @@ function holeDone(ok) {
   state = 'done';
   const s = H.shots, par = H.L.par, pts = pointsFor(s, par, ok), idx = H.idx;
   if (ok && (!best[idx] || s < best[idx])) { best[idx] = s; S.set('buracos', best); }
-  if (idx + 2 > unlocked && ok) { unlocked = Math.min(LEVELS.length, idx + 2); S.set('liberado', unlocked); }
+  if (H.W.id === 'nuvens' && idx + 2 > unlocked && ok) { unlocked = Math.min(H.W.n, idx + 2); S.set('liberado', unlocked); }
   if (mode === 'round') round.push({ s: ok ? s : 12, pts, par });
-  $('d-title').textContent = `Buraco ${idx + 1}: ${H.L.name}`;
+  $('d-title').textContent = `Buraco ${idx - H.W.from + 1}: ${H.L.name}`;
   $('d-term').textContent = ok ? term(s, par) : 'Limite de tacadas';
   $('d-stats').innerHTML = [['Tacadas', ok ? s : '12+'], ['Par', par], ['Pontos', pts]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
-  const last = idx === LEVELS.length - 1;
+  const last = idx === H.W.from + H.W.n - 1;
   $('d-btns').innerHTML = mode === 'round'
     ? `<button class="b pink" id="next">${last ? '🏁 Ver o placar' : '▶ Próximo buraco'}</button>`
     : `<button class="b pink" id="redo">↻ De novo</button><button class="b ghost" id="tosel">Outros buracos</button>`;
@@ -449,16 +653,19 @@ function holeDone(ok) {
   if (ok) burst(H.hole.x, H.hole.y, .5, '#C55A82', 26, 4);
 }
 $('d-btns').addEventListener('click', e => {
-  if (e.target.id === 'next') { if (H.idx === LEVELS.length - 1) scorecard(); else startHole(H.idx + 1); }
+  if (e.target.id === 'next') { if (H.idx === H.W.from + H.W.n - 1) scorecard(); else startHole(H.idx + 1); }
   if (e.target.id === 'redo') startHole(H.idx);
   if (e.target.id === 'tosel') openSelect();
 });
+// o mundo Nuvens continua na chave antiga, para ninguém perder o recorde
+function recOf(id) { return id === 'nuvens' ? S.get('recorde', null) : S.get('mundos', {})[id] || null; }
+function setRec(id, v) { if (id === 'nuvens') S.set('recorde', v); else S.set('mundos', { ...S.get('mundos', {}), [id]: v }); }
 function scorecard() {
   state = 'card';
-  const tot = round.reduce((a, r) => a + r.s, 0), pts = round.reduce((a, r) => a + r.pts, 0), par = LEVELS.reduce((a, l) => a + l.par, 0);
-  const prev = S.get('recorde', null), isRec = !prev || pts > prev.pontos;
-  if (isRec) S.set('recorde', { pontos: pts, tacadas: tot });
-  const r = S.get('recorde', null);
+  const tot = round.reduce((a, r) => a + r.s, 0), pts = round.reduce((a, r) => a + r.pts, 0), par = round.reduce((a, x) => a + x.par, 0);
+  const prev = recOf(H.W.id), isRec = !prev || pts > prev.pontos;
+  if (isRec) setRec(H.W.id, { pontos: pts, tacadas: tot });
+  const r = recOf(H.W.id);
   $('c-rec').innerHTML = (isRec ? '<span class="newrec">🏆 Novo recorde!</span>' : `<p class="sub">Recorde: ${r.pontos} pts</p>`);
   $('c-table').innerHTML = `<tr><th>Buraco</th>${round.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>Total</th></tr>
     <tr><td>Par</td>${round.map(x => `<td>${x.par}</td>`).join('')}<td>${par}</td></tr>
@@ -468,26 +675,34 @@ function scorecard() {
 }
 
 // ---------- Telas ----------
-const screens = ['menu', 'howto', 'select', 'done', 'card', 'paused'];
+const screens = ['menu', 'howto', 'worlds', 'select', 'done', 'card', 'paused'];
 function show(id) { screens.forEach(s => $(s).hidden = s !== id); document.body.classList.toggle('playing', !id || id === 'paused'); }
 function toMenu() {
   state = 'menu'; mode = 'round';
-  const r = S.get('recorde', null);
-  $('m-stats').innerHTML = r ? `<div class="stat"><small>Melhor rodada</small><b>${r.pontos} pts</b></div><div class="stat"><small>Tacadas</small><b>${r.tacadas}</b></div>` : '';
+  const rs = WORLDS.map(w => recOf(w.id)).filter(Boolean);
+  $('m-stats').innerHTML = rs.length ? `<div class="stat"><small>Total dos recordes</small><b>${rs.reduce((a, r) => a + r.pontos, 0)} pts</b></div><div class="stat"><small>Mundos completos</small><b>${rs.length}/${WORLDS.length}</b></div>` : '';
   if (!H) { H = loadHole(0); B = { x: H.tee.x, y: H.tee.y, z: 0, vx: 0, vy: 0, vz: 0 }; layout(); }
   show('menu');
 }
 function openSelect() {
   state = 'select';
-  $('holes').innerHTML = LEVELS.map((l, i) => `<button class="hb" data-h="${i}" ${i < unlocked ? '' : 'disabled'}><b>${i + 1}</b>${l.name}<br><small>Par ${l.par}${best[i] ? ' · melhor ' + best[i] : ''}${i < unlocked ? '' : ' · 🔒'}</small></button>`).join('');
+  const free = i => i < unlocked || LEVELS[i].w !== 'nuvens';
+  $('holes').innerHTML = LEVELS.map((l, i) => { const w = worldOf(i); return (i === w.from ? `<h3>${w.icon} ${w.name}</h3>` : '') + `<button class="hb" data-h="${i}" ${free(i) ? '' : 'disabled'}><b>${i - w.from + 1}</b>${l.name}<br><small>Par ${l.par}${best[i] ? ' · melhor ' + best[i] : ''}${free(i) ? '' : ' · 🔒'}</small></button>`; }).join('');
   show('select');
 }
-$('play').onclick = () => { mode = 'round'; round = []; startHole(0); };
+function openWorlds() {
+  state = 'worlds';
+  $('w-list').innerHTML = WORLDS.map(w => { const r = recOf(w.id); return `<button class="wb" data-w="${w.id}" style="--w:${w.bg}"><i>${w.icon}</i><b>${w.name}</b><small>${w.n} buracos${r ? ' · 🏆 ' + r.pontos + ' pts' : ''}</small></button>`; }).join('');
+  show('worlds');
+}
+function startWorld(id) { mode = 'round'; round = []; startHole(WORLDS.find(w => w.id === id).from); }
+$('play').onclick = openWorlds;
+$('w-list').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) startWorld(b.dataset.w); });
 $('practice').onclick = openSelect;
 $('how').onclick = () => show('howto');
 $('holes').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b && !b.disabled) { mode = 'practice'; startHole(+b.dataset.h); } });
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = toMenu);
-$('c-again').onclick = () => { mode = 'round'; round = []; startHole(0); };
+$('c-again').onclick = () => startWorld(H.W.id);
 let before = 'aim';
 $('pause').onclick = () => { if (state === 'aim' || state === 'roll') { before = state; state = 'paused'; show('paused'); } };
 $('resume').onclick = () => { state = before; show(null); };
@@ -500,7 +715,7 @@ $('restart').onclick = () => { if (state === 'aim' || state === 'roll') startHol
 const keys = {};
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); keys[k] = true;
-  if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
+  if (['aim', 'swing', 'roll', 'sunk'].includes(state) && ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
   if (k === ' ' || k === 'enter') { if (state === 'aim') shoot(); else if (state === 'roll') usePower(); }
   if (k === 'l' && (state === 'aim')) { lob = !lob; hud(); }
   if (k === 'r' && (state === 'aim' || state === 'roll')) startHole(H.idx);
@@ -554,7 +769,7 @@ function burst(x, y, z, col, n, sp = 2.5) { for (let i = 0; i < n; i++) parts.pu
 
 function hud() {
   if (!H) return;
-  $('b-hole').textContent = `${H.idx + 1}/${LEVELS.length}`;
+  $('b-hole').textContent = `${H.idx - H.W.from + 1}/${H.W.n}`;
   $('b-par').textContent = H.L.par;
   $('b-shots').textContent = H.shots;
   $('b-foes').textContent = H.enemies.filter(e => e.alive).length;
@@ -592,37 +807,123 @@ function poly(pts, fill, stroke, lw = 1) {
 }
 
 // ---------- Desenho ----------
-const BG = '#344D77'; // fundo de uma cor só
-function sky() { ctx.fillStyle = BG; ctx.fillRect(0, 0, W, Hh); }
-const isVoid = (i, j) => tile(i, j) === '.';
-const TOP = {
-  '#': ['#FFD34B', '#F4C53A'], s: ['#FF9A73', '#F58C63'], i: ['#C7D3EA', '#B6C4E0'], a: ['#24365a', '#24365a'],
-  X: ['#FFD34B', '#F4C53A'], H: ['#FFD34B', '#F4C53A'], '1': ['#FFD34B', '#F4C53A'], '2': ['#FFD34B', '#F4C53A'],
-  '<': ['#FFD34B', '#F4C53A'], '>': ['#FFD34B', '#F4C53A'], '^': ['#FFD34B', '#F4C53A'], 'v': ['#FFD34B', '#F4C53A']
+// Sprites em pixel: cada linha é a metade esquerda; a direita é espelhada.
+const INKS = { k: '#17142a', w: '#ffffff', c: '#d5dbe8', C: '#8d97ad', o: '#ff8a1f', O: '#c95c0c', g: '#7be05a', G: '#2f8f3a', r: '#e8364a', R: '#97182c', y: '#ffe14d', Y: '#d9a520',
+  b: '#4a8fe8', B: '#1f4f9c', p: '#8a5fd0', P: '#41306b', n: '#b5713c', N: '#5d3820', s: '#eab98a', t: '#3ad0c0', T: '#14807a', m: '#ff7ab0' };
+const ART = {
+  abobora: ['.....G', '....GG', '..oooO', '.ooOoo', 'ookkoO', 'ookykO', 'ooOooo', 'okooOo', 'okkykk', '.ookkk', '..oOoO'],
+  fantasma: ['...www', '..wwww', '.wwwww', '.wwkkw', '.wwkkw', '.wmwww', '.wwwwk', '.wwwwk', 'wwwwww', 'wwcwwc', 'w..w.w'],
+  alien: ['..gggg', '.ggggg', 'gggggg', 'gkkggg', 'gkkkgg', 'gwkkkg', '.gkkgg', '.ggggG', '..ggGG', '...ggg', '..gGgg', '..g.g.'],
+  disco: ['....tt', '...twt', '...ttT', '..cccc', '.cCCCC', 'cccccc', 'CyCCyC', '.CCCCC', '...y.y'],
+  boneco: ['...kkk', '...kkk', '..rrrr', '...www', '..wkww', '..wwwo', '...wwk', '..rrrr', '.wwwwk', '.wwwww', '.wcwwk', '..cccc'],
+  biscoito: ['...nnn', '..nnnn', '..nkkn', '..nnnn', '..nnww', '...nnn', 'nnnnnn', 'wnnnnr', '..nnnn', '..nnnr', '.nnnnn', '.wwn..'],
+  sombra: ['....PP', '..PPPP', '.PpPPP', '.PpPPP', 'PPwwPP', 'PPPwPP', 'PPPPPP', 'PPPPkk', '.PPPPP', '.PP.PP', '.P..P.'],
+  sombra2: ['..P...', '..PP.P', '.PPPPP', 'PPpPPP', 'PPyyPP', 'PPPyPP', 'PPPPPP', '.PPPkk', '.PPPPP', '..P.PP'],
+  diabinho: ['k.....', 'kk....', '.krrrr', '..rrrr', '.rrrrr', '.ryyrr', '.rrkyr', '.rrrrr', '..rkkk', '..rrww', '..RRRR', '..R.RR'],
+  caveira: ['..o.o.', '..oyoy', '.oyyyy', '.owwww', 'owwwww', 'owkkww', 'owkrww', 'owwwwk', '.owwww', '..wkwk', '..wwww'],
+  mumia: ['...www', '..wwcw', '..wwww', '..ckkk', '..ckyk', '..wwww', '..ccww', '.wwwcw', 'wwcwww', '.cwwww', '..wwcw', '..cw.c'],
+  escaravelho: ['....yy', '..k.yy', '...kTT', '.ktttT', 'k.tttT', '.kttyT', 'k.tttT', '.ktttT', '...ttT', '..k.tT'],
+  caranguejo: ['rr....', 'r.r...', 'rrr.w.', '.r..k.', '..rrrr', '.rrrrr', 'rrrmrr', '.rrrkk', 'R.rrrr', '.R.R.R'],
+  baiacu: ['..y..y', '...yyy', 'y.yyyy', '..yyyy', '.ywwyy', 'yywkyy', '.yyyyy', 'y.yymm', '..wwww', '...www', '..y..y'],
+  lapide: ['....cccc', '..cccccc', '..cCCCCC', '..cCCCkk', '..cCCCCk', '..cCCCCk', '..cCCCCC', '..cCkkkk', '..cCCCCC', '..cCCCCC', '.GcCCCCC', 'GGGGGGGG'],
+  arvoreSeca: ['N......N', '.N...N.N', '.NN..NN.', '..NN..NN', '...NN.NN', '....NNNN', '......NN', '.....NNN', '.....NNN', '.....NNN', '....NNNN', '..GGGGGG'],
+  planeta: ['.....pp', '...pppp', '..ppPpp', '..ppppp', 'y.pppPP', 'yyyyyyy', '.yyyyyy', '..Ppppp', '..PPPpp', '....PPP'],
+  pinheiro: ['.......y', '......yy', '......GG', '.....Ggg', '....Grgg', '......gg', '....Gggg', '...Ggggb', '..Gygggg', '....Gggg', '...Gggrg', '..Ggggggg'.slice(0, 8), '.Ggbggyg', '......NN', '......NN'],
+  presente: ['...yy.y', '...y.yy', '....yyy', 'rrrrrry', 'rRRRRRy', '.rrrrry', '.yyyyyy', '.rrrrry', '.rrrrry', '.RRRRRy'],
+  jesus: ['...yyyyy', '..y.....', '...yyyyy', '........', '.....NNN', '....NNNN', '....NNss', '....Nsss', '....Nsks', '....Nsss', '....NNNN', '....NNNN', '.....wNN', 's.wwrwww', 'swwwrwww', '.wwwrwww', '....rwww', '....rwww', '....rwww', '....rwYY', '...rrwww', '...rwwcw', '...rwwcw', '..rrwwcw', '..rwwwcw', '.....ss.'],
+  cruz: ['......nn', '......nN', '......nN', '.nnnnnnN', '.NNNNNnN', '......nN', '......nN', '......nN', '......nN', '......nN', '....gggg', '..gggggg', 'gggggggg'],
+  estrela: ['......y', '......y', '.....yy', '.....yw', '...yyww', 'yyywwww', '...yyww', '.....yw', '.....yy', '......y', '......y', '......y', '......Y'],
+  pomba: ['w......w', 'ww....ww', 'cwww..wo', '.cwwwwkw', '..cwwwww', '....cwww', '......cw', '......gg', '.....g.w', '.....www'],
+  diabo: ['k.......', 'kk......', '.kk..RRR', '..krrrrr', '...rrrrr', '..rrkkrr', '..rryykr', '..rrrrrr', '...rkkkk', '...rrwrw', '....rrkk', 'R...RRkk', 'RR.rrrrr', 'RRRRrrrr', 'R.RRrrrr', '...Rrrrr', '....RRRR', '....rr.r', '....kk..'],
+  chama: ['......o', '..o..oo', '..oo.oy', '...ooyy', '.o.oyyy', '.ooooyy', '..ooyyw', '.ooyyww', '.ooyyww', '..ooyyw'],
+  piramide: ['.......y', '......yn', '.....yyn', '....yyYn', '...yyyyn', '..yyYyyn', '.yyyyyYn', 'yyyYyyyn'],
+  sol: ['......y', '.y....y', '..y....', '....yyy', '...yyoo', 'yy.yooo', '...yooo', '...yyoo', '....yyy', '..y....', '.y....y', '......y'],
+  cacto: ['......gg', '......gG', '.g....gG', '.gG...gG', '.gG...gG', '.ggggggG', '..GGGGgG', '......gG', '......gG', '......gG', '...YYYYY'],
+  bau: ['..NNNNNN', '.NnnnnnY', 'NnnnnnnY', 'NYYYYYYY', '.yywyyyw', 'NNNNNNYY', 'NnnnnnYk', 'NnnnnnYY', 'NnnnnnnY', 'NNNNNNNN'],
+  alga: ['..g...g', '..gG..g', '...g.gG', '..gG.g.', '..g..gG', '..gG..g', '...g.gG', '..gG.g.', '..g..gG', '.GGGGGG']
 };
+// o relevo é automático: contorno escuro e luz no alto, para combinar com o visual 32 bits
+const artCache = {};
+function art(name) {
+  if (artCache[name]) return artCache[name];
+  const rows = ART[name], hw = Math.max(...rows.map(r => r.length)), w = hw * 2, h = rows.length;
+  const px = (x, y) => { if (y < 0 || y >= h || x < 0 || x >= w) return '.'; return rows[y][x < hw ? x : w - 1 - x] || '.'; };
+  const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
+  const g = c.getContext('2d');
+  for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) {
+    const v = px(x, y);
+    if (v !== '.') {
+      g.fillStyle = INKS[v]; g.fillRect(x + 1, y + 1, 1, 1);
+      if (v !== 'k' && px(x, y - 1) === '.') { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 1, y + 1, 1, 1); }
+      else if (v !== 'k' && (px(x, y + 1) === '.' || px(x + 1, y) === '.')) { g.fillStyle = 'rgba(20,10,40,.28)'; g.fillRect(x + 1, y + 1, 1, 1); }
+    } else if (px(x - 1, y) !== '.' || px(x + 1, y) !== '.' || px(x, y - 1) !== '.' || px(x, y + 1) !== '.') { g.fillStyle = '#17142a'; g.fillRect(x + 1, y + 1, 1, 1); }
+  }
+  return artCache[name] = c;
+}
+// desenha com a base em (x, y); k = tamanho de cada pixel
+function drawArt(name, x, y, k) {
+  const c = art(name), w = Math.round(c.width * k), h = Math.round(c.height * k);
+  ctx.drawImage(c, Math.round(x - w / 2), Math.round(y - h), w, h);
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const frac = v => v - Math.floor(v);
+function ambient(T, front) { // o clima de cada mundo: neve, brasas, bolhas, morcegos...
+  const t = still ? 3 : time, n = front ? 8 : 26;
+  for (let i = front ? 100 : 0; i < (front ? 100 + n : n); i++) {
+    const a = frac(Math.sin(i * 12.9898) * 43758.5453), b = frac(Math.sin(i * 78.233) * 12543.123), v = .03 + a * .05;
+    let x = b * W, y = a * Hh;
+    if (T.fx === 'neve') { y = frac(a + t * v) * Hh; x += Math.sin(t + i) * 6; ctx.fillStyle = 'rgba(255,255,255,.85)'; const r = 1 + (i % 2); ctx.fillRect(Math.round(x), Math.round(y), r, r); }
+    else if (T.fx === 'brasa') { y = (1 - frac(a + t * v * 1.6)) * Hh; x += Math.sin(t * 2 + i) * 5; ctx.fillStyle = i % 3 ? '#ff8a1f' : '#ffe14d'; ctx.fillRect(Math.round(x), Math.round(y), 1 + i % 2, 1 + i % 2); }
+    else if (T.fx === 'poeira') { x = frac(b + t * v * 2) * W; y += Math.sin(t + i) * 4; ctx.fillStyle = 'rgba(255,225,150,.5)'; ctx.fillRect(Math.round(x), Math.round(y), 3, 1); }
+    else if (front) continue;
+    else if (T.fx === 'estrela') { ctx.fillStyle = Math.sin(t * 2 + i * 3) > .2 ? '#ffffff' : '#7f8fd0'; ctx.fillRect(Math.round(x), Math.round(y), 1 + (i % 5 === 0), 1 + (i % 5 === 0)); }
+    else if (T.fx === 'bolha') { y = (1 - frac(a + t * v)) * Hh; x += Math.sin(t + i) * 4; ctx.strokeStyle = 'rgba(190,245,255,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 1.5 + i % 3, 0, 7); ctx.stroke(); }
+    else if (T.fx === 'luz') { ctx.fillStyle = 'rgba(255,250,200,' + (.35 + .35 * Math.sin(t + i)) + ')'; y = (1 - frac(a + t * v * .5)) * Hh; ctx.fillRect(Math.round(x), Math.round(y), 2, 2); }
+    else if (T.fx === 'morcego' && i < 7) {
+      x = frac(b + t * v) * (W + 30) - 15; y = a * Hh * .5 + Math.sin(t * 2 + i) * 6; const up = Math.sin(t * 12 + i) > 0 ? -2 : 1;
+      ctx.fillStyle = '#0f0820'; const X = Math.round(x), Y = Math.round(y); ctx.fillRect(X - 1, Y, 3, 3); ctx.fillRect(X - 5, Y + up, 4, 2); ctx.fillRect(X + 2, Y + up, 4, 2);
+    }
+  }
+}
+function sky() {
+  const T = H ? H.W : WORLDS[0];
+  ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, Hh);
+  if (T.fx) ambient(T, false);
+  // enfeites em ilhas pequenas, nos cantos que a pista deixa livres
+  const bar = (document.querySelector('.bar').offsetHeight || 70) / PX, usable = Hh - bar, k = clamp(Math.min(W / 190, usable / 110), 1, 3);
+  const spots = [[.11, .42], [.89, .42], [.1, .95], [.9, .95]];
+  T.deco.forEach((name, i) => {
+    const x = spots[i][0] * W, y = spots[i][1] * usable + (still ? 0 : Math.sin(time * 1.3 + i * 2) * 2), aw = art(name).width * k * .62;
+    ctx.fillStyle = T.lado[1]; ctx.beginPath(); ctx.ellipse(x, y + 3 * k, aw * .8, 3.5 * k, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = T.top[1]; ctx.beginPath(); ctx.ellipse(x, y, aw, 3 * k, 0, 0, 7); ctx.fill();
+    drawArt(name, x, y + k, k);
+  });
+}
+const isVoid = (i, j) => tile(i, j) === '.';
+const topOf = (T, t) => t === 's' ? T.areia : t === 'i' ? T.gelo : t === 'a' ? [T.agua, T.agua] : T.top;
 function drawTiles() {
-  const D = .9; // espessura da ilha
+  const D = .9, T = H.W; // espessura da ilha e cores do mundo
   for (let s = 0; s < H.w + H.h; s++) {
     for (let j = 0; j < H.h; j++) {
       const i = s - j; if (i < 0 || i >= H.w) continue;
       const t = tile(i, j); if (t === '.') continue;
       const p0 = iso(i, j), p1 = iso(i + 1, j), p2 = iso(i + 1, j + 1), p3 = iso(i, j + 1);
       // laterais da ilha flutuante
-      if (isVoid(i, j + 1)) sideFace(p3, p2, D, '#FF7241', '#d9562a');
-      if (isVoid(i + 1, j)) sideFace(p1, p2, D, '#d9562a', '#b8461f');
-      const [c1, c2] = TOP[t] || TOP['#'];
+      if (isVoid(i, j + 1)) sideFace(p3, p2, D, T.lado[0], T.lado[1]);
+      if (isVoid(i + 1, j)) sideFace(p1, p2, D, T.lado[1], T.lado[2]);
+      const [c1, c2] = topOf(T, t);
       poly([p0, p1, p2, p3], (i + j) % 2 ? c1 : c2);
-      if (t === 's') { ctx.fillStyle = 'rgba(217,86,42,.45)'; for (let k = 0; k < 4; k++) { const q = iso(i + .2 + (k * .37 % .7), j + .25 + (k * .53 % .6)); ctx.fillRect(q[0], q[1], 2, 2); } }
+      if (t === 's') { ctx.fillStyle = T.id === 'nuvens' ? 'rgba(217,86,42,.45)' : 'rgba(40,20,20,.3)'; for (let k = 0; k < 4; k++) { const q = iso(i + .2 + (k * .37 % .7), j + .25 + (k * .53 % .6)); ctx.fillRect(q[0], q[1], 2, 2); } }
       if (t === 'i') { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; const a = iso(i + .25, j + .35), b = iso(i + .55, j + .2); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
       if (t === 'a') {
-        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = T.onda; ctx.lineWidth = 1.5;
         for (let k = 0; k < 2; k++) { const off = (time * .35 + k * .5) % 1; const a = iso(i + .15, j + off), b = iso(i + .85, j + off);
           ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 3, b[0], b[1]); ctx.stroke(); }
       }
       if (ARROW[t]) drawArrow(i, j, ARROW[t]);
       if (t === '1' || t === '2') drawWarp(i + .5, j + .5, t);
       // borda da pista (meio-fio)
-      ctx.strokeStyle = '#d9a520'; ctx.lineWidth = Math.max(1.5, TW * .03);
+      ctx.strokeStyle = T.borda; ctx.lineWidth = Math.max(1.5, TW * .03);
       const edge = (a, b) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
       if (isVoid(i, j - 1)) edge(p0, p1); if (isVoid(i - 1, j)) edge(p0, p3);
       if (isVoid(i, j + 1)) edge(p3, p2); if (isVoid(i + 1, j)) edge(p1, p2);
@@ -640,7 +941,7 @@ function drawTiles() {
 function sideFace(a, b, D, c1, c2) {
   const d = D * ZH;
   poly([a, b, [b[0], b[1] + d], [a[0], a[1] + d]], c1);
-  poly([a, b, [b[0], b[1] + d * .18], [a[0], a[1] + d * .18]], '#C55A82');
+  poly([a, b, [b[0], b[1] + d * .18], [a[0], a[1] + d * .18]], H.W.faixa);
   ctx.strokeStyle = c2; ctx.lineWidth = 1;
   for (const f of [.5, .75]) { ctx.beginPath(); ctx.moveTo(a[0], a[1] + d * f); ctx.lineTo(b[0], b[1] + d * f); ctx.stroke(); }
 }
@@ -665,22 +966,23 @@ function drawWarp(x, y) {
 function drawBlock(i, j) {
   const t0 = iso(i, j, BLOCK), t1 = iso(i + 1, j, BLOCK), t2 = iso(i + 1, j + 1, BLOCK), t3 = iso(i, j + 1, BLOCK);
   const b1 = iso(i + 1, j), b2 = iso(i + 1, j + 1), b3 = iso(i, j + 1);
-  poly([t3, t2, b2, b3], '#C55A82', '#6e2a48', 1.5);
-  poly([t1, t2, b2, b1], '#9c4167', '#6e2a48', 1.5);
-  poly([t0, t1, t2, t3], (i + j) % 2 ? '#dc85a6' : '#d37799', '#6e2a48', 1.5);
-  ctx.strokeStyle = 'rgba(110,42,72,.5)'; ctx.lineWidth = 1;
+  const c = H.W.bloco;
+  poly([t3, t2, b2, b3], c[0], c[4], 1.5);
+  poly([t1, t2, b2, b1], c[1], c[4], 1.5);
+  poly([t0, t1, t2, t3], (i + j) % 2 ? c[2] : c[3], c[4], 1.5);
+  ctx.strokeStyle = c[4]; ctx.lineWidth = 1;
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const m1 = mid(t3, b3), m2 = mid(t2, b2), m3 = mid(t1, b1);
   ctx.beginPath(); ctx.moveTo(m1[0], m1[1]); ctx.lineTo(m2[0], m2[1]); ctx.lineTo(m3[0], m3[1]); ctx.stroke();
 }
 function drawPost(p) {
-  const [x, y] = iso(p.x, p.y), r = TW * .2, h = ZH * .45, pulse = Math.max(0, 1 - (time - p.hit) * 5);
+  const c = H.W.poste, [x, y] = iso(p.x, p.y), r = TW * .2, h = ZH * .45, pulse = Math.max(0, 1 - (time - p.hit) * 5);
   ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x, y, r * 1.1, r * .55, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillRect(x - r * .45, y - h, r * .9, h);
-  ctx.fillStyle = '#C55A82'; ctx.fillRect(x - r * .45, y - h * .55, r * .9, h * .2);
+  ctx.fillStyle = c[2]; ctx.fillRect(x - r * .45, y - h, r * .9, h);
+  ctx.fillStyle = c[3]; ctx.fillRect(x - r * .45, y - h * .55, r * .9, h * .2);
   const cr = r * (1 + pulse * .25);
-  ctx.fillStyle = '#FF7241'; ctx.beginPath(); ctx.ellipse(x, y - h, cr, cr * .62, 0, Math.PI, 0); ctx.lineTo(x + cr, y - h); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#b8461f'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = c[0]; ctx.beginPath(); ctx.ellipse(x, y - h, cr, cr * .62, 0, Math.PI, 0); ctx.lineTo(x + cr, y - h); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = c[1]; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.fillStyle = '#fff'; for (const [dx, dy] of [[-.4, -.3], [.35, -.4], [0, -.55]]) { ctx.beginPath(); ctx.arc(x + dx * cr, y - h + dy * cr, cr * .13, 0, 7); ctx.fill(); }
 }
 function eyes(x, y, s, lookX = 0, lookY = 0, angry = false) {
@@ -700,6 +1002,9 @@ function drawEnemy(e) {
     ctx.fill(); ctx.strokeStyle = '#24365a'; ctx.lineWidth = 2; ctx.stroke();
     eyes(x, yy - s * .6, s * .9, 0, 0, true); return;
   }
+  if (H.W.bicho && e.k !== 'p') { // bichinho do mundo; Molinha e Pedrisco não mudam, para reconhecer os poderes
+    const name = H.W.bicho[e.k === 'm' ? 1 : 0]; drawArt(name, x, yy + s * .25, TW * .6 / art(name).width); return;
+  }
   const col = e.k === 'p' ? '#FF7241' : e.k === 'm' ? '#5a74a3' : '#C55A82', dark = e.k === 'p' ? '#b8461f' : e.k === 'm' ? '#24365a' : '#6e2a48';
   const sq = 1 + Math.sin(time * 4 + e.ph) * .06;
   ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, yy, s * sq, s * 1.05 / sq, 0, Math.PI, 0); ctx.lineTo(x + s * sq, yy); ctx.closePath(); ctx.fill();
@@ -715,7 +1020,7 @@ function drawFlag() {
   if (!H.open) return;
   const [x, y] = iso(H.hole.x, H.hole.y), h = ZH * 1.5;
   ctx.strokeStyle = '#f4efe2'; ctx.lineWidth = Math.max(2, TW * .03); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - h); ctx.stroke();
-  ctx.fillStyle = '#C55A82'; ctx.beginPath(); ctx.moveTo(x, y - h);
+  ctx.fillStyle = H.W.bandeira; ctx.beginPath(); ctx.moveTo(x, y - h);
   for (let k = 0; k <= 6; k++) ctx.lineTo(x + k * TW * .06, y - h + TH * .18 + Math.sin(time * 6 + k) * 2 - k * 0);
   for (let k = 6; k >= 0; k--) ctx.lineTo(x + k * TW * .06, y - h + TH * .42 + Math.sin(time * 6 + k) * 2);
   ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#6e2a48'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -827,6 +1132,12 @@ function drawGolfer() {
   ctx.fillStyle = SHADE; ctx.beginPath(); ctx.arc(hx0 - f * u * .8, hy0 - u * 1.3, hr * .55, Math.PI, 0); ctx.fill();
   R(f > 0 ? hx0 + u * .8 : hx0 - u * 4.2, hy0 - u * 1.05, u * 3.4, u * .75, WHITE, 1);      // aba
   R(hx0 - u * .35, hy0 - u * 4.1, u * .7, u * .5, NAVY);                                   // botão do topo
+  // fantasia por cima do boné
+  const cap = H.W.chapeu, top = hy0 - u * 3.7, tri = (pts, c) => poly(pts.map(([a, b]) => [hx0 + a * u, top + b * u]), c, INK, 1);
+  if (cap === 'bruxa') { tri([[-2.2, .6], [2.2, .6], [f * -.6, -4.2]], '#4a2f63'); R(hx0 - u * 3.6, top + u * .4, u * 7.2, u * .9, '#4a2f63', 1); R(hx0 - u * 2, top - u * .4, u * 4, u * .8, '#ff8a1f'); }
+  else if (cap === 'noel') { tri([[-2.8, .9], [2.8, .9], [f * -2.6, -3]], '#d8344b'); R(hx0 - u * 3.1, top + u * .5, u * 6.2, u * 1.1, '#ffffff', 1); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx0 - f * u * 2.7, top - u * 2.9, u * .8, 0, 7); ctx.fill(); ctx.stroke(); }
+  else if (cap === 'antena') for (const d of [-1, 1]) { R(hx0 + d * u * 1.4 - u * .2, top - u * 1.8, u * .4, u * 2.4, INK); ctx.fillStyle = '#7dff5a'; ctx.beginPath(); ctx.arc(hx0 + d * u * 1.4, top - u * 2.1, u * .7, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke(); }
+  else if (cap === 'chifres') for (const d of [-1, 1]) tri([[d * 1, .4], [d * 2.5, 1.2], [d * 2.7, -2]], '#e8364a');
   if (front) arms();
 }
 function drawGuide() {
@@ -877,6 +1188,7 @@ function draw() {
     const sz = Math.max(2, Math.round(TW * .06)); ctx.fillStyle = p.col; ctx.fillRect(Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz);
   }
   ctx.globalAlpha = 1;
+  if (H.W.fx) ambient(H.W, true);
   drawGuide();
 }
 

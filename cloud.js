@@ -18,7 +18,7 @@
     'starlit-swarm':   { keys: ['starlit.best', 'starlit.dust'], pontos: d => +val(d, 'starlit.best') || 0, unidade: 'pts' },
     'bloomblast':      { keys: ['bb_best', 'bb_settings'], pontos: d => +val(d, 'bb_best') || 0, unidade: 'pts' },
     'racha-turbo':     { keys: ['racha.recorde', 'racha.moedas', 'racha.carros', 'racha.carro'], pontos: d => +((val(d, 'racha.recorde') || {}).pontos) || 0, unidade: 'pts' },
-    'golfe-nuvens':    { keys: ['golfe.recorde', 'golfe.buracos', 'golfe.liberado'], pontos: d => +((val(d, 'golfe.recorde') || {}).pontos) || 0, unidade: 'pts' },
+    'golfe-nuvens':    { keys: ['golfe.recorde', 'golfe.mundos', 'golfe.buracos', 'golfe.liberado'], pontos: d => [val(d, 'golfe.recorde'), ...Object.values(val(d, 'golfe.mundos') || {})].reduce((a, r) => a + (+((r || {}).pontos) || 0), 0), unidade: 'pts' },
     'mira-afiada':     { keys: ['mira.recordes', 'mira.config'], pontos: d => +((val(d, 'mira.recordes') || {}).rajada) || 0, unidade: 'pts (Rajada)' },
     'role-neon':       { keys: ['role.coins', 'role.best', 'role.up', 'role.skins', 'role.skin'], pontos: d => +val(d, 'role.best') || 0, unidade: 'm' },
     'coletor-estelar': { keys: ['coletor-best'], pontos: d => +val(d, 'coletor-best') || 0, unidade: 'pontos' },
