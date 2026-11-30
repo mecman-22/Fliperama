@@ -112,6 +112,8 @@
   <div class="btns"><button class="b" id="bRes">CONTINUAR</button><button class="b alt" id="bSom">SOM: SIM</button><button class="b alt" id="bQuit">DESISTIR</button></div>
 </div></div>
 
+<script src="../../ranking-config.js?v=29"></script>
+<script src="../../rede.js?v=29"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -288,7 +290,7 @@ function release(p, seen) {
   const H = goal(p), d = dist(p, H), three = d > ARC;
   let pr = d < 60 ? .74 : d < 120 ? .62 : d <= ARC ? .54 : d < 230 ? .44 : d < 320 ? .2 : .05;
   // online, vale o ponto do medidor que a pessoa viu na tela dela (com limite, por causa do atraso)
-  const err = Math.abs((Number.isFinite(seen) ? clamp(seen, p.air - .25, p.air) : p.air) - .357);
+  const err = Math.abs((Number.isFinite(seen) ? clamp(seen, p.air - .5, p.air) : p.air) - .357);
   pr += (p.T.arr - 3) * .035 - Math.max(0, err - .05) * 1.4;
   let near = 999, up = false;
   for (const o of foes(p)) { const q = dist(p, o); if (q < near) { near = q; up = o.h > 4; } }
@@ -669,28 +671,18 @@ const somTxt = () => { $('bSom').textContent = 'SOM: ' + (som ? 'SIM' : 'NÃO');
 $('bSom').onclick = () => { som = !som; S.set('som', som); somTxt(); };
 somTxt();
 
-// ---------- online (WebRTC via PeerJS, sem servidor próprio) ----------
+// ---------- online (conexão em ../../rede.js) ----------
 // O dono da sala roda a partida. Os outros mandam comandos e recebem "fotos" do jogo.
 // Tudo o que chega pela rede é conferido antes de usar.
 const NV = 1, PRE = 'fliperama-garrafao95-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const STS = ['held', 'pass', 'shot', 'loose', 'drop'];
 const num = (v, a, b) => Number.isFinite(v) ? clamp(v, a, b) : 0;
 const cleanName = n => String(n ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 10) || 'JOGADOR';
-function loadPeer() {
-  if (window.Peer) return Promise.resolve();
-  return new Promise((ok, no) => {
-    const el = document.createElement('script');
-    el.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-    el.integrity = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'; el.crossOrigin = 'anonymous';
-    el.onload = ok; el.onerror = () => { el.remove(); no(); };
-    document.head.appendChild(el);
-  });
-}
 function send(c, m) { try { if (c && c.open) c.send(m); } catch (e) {} }
 function cast(m) { if (NET && NET.host) for (const p of NET.players) if (p.conn) send(p.conn, m); }
 function leaveNet(why) {
   const n = NET; NET = null; netMenu = false;
-  if (n) { clearTimeout(n.tmo); clearInterval(n.ping); try { n.peer.destroy(); } catch (e) {} }
+  if (n) { clearTimeout(n.tmo); clearInterval(n.ping); if (n.link) n.link.close(); }
   if (why) netFail(why);
 }
 function netFail(why) {
@@ -700,34 +692,22 @@ function netFail(why) {
 addEventListener('pagehide', () => leaveNet());
 function busy(on, txt) { $('nCria').disabled = $('nEntra').disabled = on; $('nErr').textContent = txt || ''; }
 function myName() { const n = cleanName($('nNome').value); S.set('apelido', n); return n; }
-let netTry = 0;
-async function openPeer(id, ready) {
-  leaveNet(); const my = ++netTry;
-  busy(true, 'CONECTANDO...');
-  try { await loadPeer(); } catch (e) { if (my === netTry) busy(false, 'Sem internet ou conexão bloqueada.'); return; }
-  if (my !== netTry || $('net').hidden) { busy(false); return; } // a pessoa saiu da tela
-  const peer = id ? new Peer(id) : new Peer();
-  const n = NET = { peer, host: !!id, ev: [], seen: 0, sent: 0, players: [], teams: [mine, (mine + 1) % 6], me: 0, code: '' };
-  n.tmo = setTimeout(() => { if (NET === n) leaveNet('Não conectou. Confira o código e a internet.'); }, 18000);
-  peer.on('open', () => { if (NET === n) ready(n); });
-  peer.on('disconnected', () => { if (NET === n && !peer.destroyed) setTimeout(() => { if (NET === n && peer.disconnected && !peer.destroyed) peer.reconnect(); }, 1500); });
-  peer.on('error', e => {
-    if (NET !== n) return;
-    if (e.type === 'unavailable-id') return create();
-    if (e.type === 'peer-unavailable') return leaveNet('Sala não encontrada. Confira o código.');
-    if (!n.ok) leaveNet('Não foi possível conectar. Tente de novo.');
-  });
+function newNet(host, code) {
+  leaveNet(); busy(true, 'CONECTANDO...');
+  return NET = { host, code, link: null, conn: null, ok: false, ev: [], seen: 0, sent: 0, players: [], teams: [mine, (mine + 1) % 6], me: 0 };
 }
+const WHY = { sala: 'Sala não encontrada. Confira o código e se o dono está com a sala aberta.', rede: 'Não conectou nem pelo caminho reserva. Confira a internet e tente de novo.' };
 function create() {
   const nome = myName();
   const code = Array.from(crypto.getRandomValues(new Uint32Array(5)), v => ABC[v % ABC.length]).join('');
-  openPeer(PRE + code, n => {
-    if (n.ok) return; // só voltou a falar com o servidor de salas
-    clearTimeout(n.tmo); n.ok = true; n.code = code;
+  const n = newNet(true, code);
+  n.link = Rede.host(PRE + code, { ready() {
+    if (NET !== n) return;
+    n.ok = true;
     n.players = [{ id: 0, nome, team: 0, conn: null }];
-    n.peer.on('connection', c => hostConn(n, c));
     busy(false); state = 'lobby'; renderLobby(); show('lobby');
-  });
+  }, conn(c) { if (NET === n && n.ok) hostConn(n, c); else c.close(); },
+  fail(why) { if (NET === n) { if (why === 'ocupado') create(); else leaveNet(WHY.rede); } } });
 }
 function hostConn(n, c) {
   let pl = null;
@@ -778,14 +758,19 @@ function lobbyChanged() {
 function join() {
   const nome = myName(), code = $('nCod').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length !== 5) { $('nErr').textContent = 'O código tem 5 letras ou números.'; return; }
-  openPeer(null, n => {
-    if (n.conn) return;
-    n.code = code;
-    const c = n.conn = n.peer.connect(PRE + code, { reliable: true, serialization: 'json' });
-    c.on('open', () => send(c, { t: 'oi', v: NV, nome }));
-    c.on('data', m => { if (NET === n && m && typeof m === 'object') { try { clientMsg(n, m); } catch (e) { console.warn('mensagem ignorada', e); } } });
-    c.on('close', () => { if (NET === n) leaveNet('A sala foi fechada ou a conexão caiu.'); });
-    n.ping = setInterval(() => send(c, { t: 'p' }), 2000);
+  const n = newNet(false, code);
+  n.link = Rede.join(PRE + code, {
+    status(t) { if (NET === n) busy(true, t); },
+    fail(why) { if (NET === n) leaveNet(WHY[why]); },
+    conn(c) {
+      if (NET !== n) return c.close();
+      n.conn = c;
+      n.tmo = setTimeout(() => { if (NET === n && !n.ok) leaveNet(WHY.rede); }, 8000);
+      c.on('data', m => { if (NET === n && m && typeof m === 'object') { try { clientMsg(n, m); } catch (e) { console.warn('mensagem ignorada', e); } } });
+      c.on('close', () => { if (NET === n) leaveNet('A sala foi fechada ou a conexão caiu.'); });
+      n.ping = setInterval(() => send(c, { t: 'p' }), 2000);
+      send(c, { t: 'oi', v: NV, nome });
+    }
   });
 }
 const okTeams = t => Array.isArray(t) && t.length === 2 && t.every(i => Number.isInteger(i) && i >= 0 && i < TEAMS.length);
@@ -817,7 +802,7 @@ function renderLobby() {
   }
   for (const id of ['lGo', 'lT0', 'lT1']) $(id).hidden = !NET.host;
   $('lGo').disabled = NET.players.length < 2;
-  $('lInfo').textContent = NET.host ? (NET.players.length < 2 ? 'Esperando alguém entrar...' : NET.players.length + ' de 4 jogadores. Pode começar!') : 'Esperando o dono da sala começar...';
+  $('lInfo').textContent = NET.host ? (NET.players.length < 2 ? 'Esperando alguém entrar...' : NET.players.length + ' de 4 jogadores. Pode começar!') : 'Esperando o dono da sala começar...' + (NET.conn && NET.conn.relay ? ' (Caminho reserva: pode ter atraso.)' : '');
 }
 function startNet(teams, hu) {
   clearInput(); netMenu = false;
@@ -881,10 +866,10 @@ function clientStep(dt) {
     if (Math.abs(T.x - o.x) > 70) { o.x = T.x; o.z = T.z; o.h = T.h; return; }
     o.x += (T.x - o.x) * k; o.z += (T.z - o.z) * k; o.h += (T.h - o.h) * k;
   };
-  const live = performance.now() - NET.seen < 200;
+  const live = performance.now() - NET.seen < (NET.conn.relay ? 350 : 200);
   for (const p of M.P) if (p.to) {
     if (live && !p.dunk) { p.to.x = clamp(p.to.x + p.vx * dt, 10, CW - 10); p.to.z = clamp(p.to.z + p.vz * dt, 3, CZ - 3); }
-    ease(p, p.to, Math.min(1, dt * 22));
+    ease(p, p.to, Math.min(1, dt * (NET.conn.relay ? 12 : 22)));
     if (p.to.h === 0 && p.h < .5) p.h = 0;
     if (p.shoot && live) p.air += dt;
   }
@@ -894,6 +879,9 @@ function sendInput(force) {
   const h = myCtl(); if (!h) return;
   const key = r1(h.x) + '|' + r1(h.z) + '|' + h.turbo;
   if (!force && key === NET.key) return;
+  const now = performance.now();
+  if (!force && NET.conn.relay && now - (NET.inAt || 0) < 80) return; // tenta de novo no próximo quadro
+  NET.inAt = now;
   NET.key = key; send(NET.conn, { t: 'i', x: r3(h.x), z: r3(h.z), b: h.turbo });
 }
 function netTick(now) {
@@ -903,8 +891,10 @@ function netTick(now) {
   if (!NET.host) return sendInput(false);
   const m = snap(); NET.ev = [];
   for (const p of NET.players) if (p.conn) {
-    const dc = p.conn.dataChannel;
-    if (!dc || dc.bufferedAmount < 60000) send(p.conn, m); // rede lenta: pula a foto em vez de acumular atraso
+    // pelo caminho reserva vão menos fotos (limite do servidor); os sons pulados seguem na próxima
+    const pe = p.ev = (p.ev || []).concat(m.ev).slice(-20);
+    if (Rede.busy(p.conn) || (p.conn.relay && now - (p.sent || 0) < 95)) continue; // rede lenta: pula a foto em vez de acumular atraso
+    p.sent = now; p.ev = []; send(p.conn, { ...m, ev: pe });
   }
 }
 // quem some sem avisar (aparelho desligado, sem rede) sai da sala
@@ -916,7 +906,7 @@ $('bNet').onclick = () => { $('nNome').value = S.get('apelido', ''); busy(false)
 $('nCria').onclick = create;
 $('nEntra').onclick = join;
 $('nCod').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('nEntra').disabled) join(); });
-$('nVolta').onclick = () => { netTry++; busy(false); toMenu(); };
+$('nVolta').onclick = () => { busy(false); toMenu(); };
 $('lSai').onclick = toMenu;
 $('lGo').onclick = hostStart;
 $('lLado').onclick = () => { if (!NET) return; if (NET.host) swapSide(0); else send(NET.conn, { t: 'lado' }); };

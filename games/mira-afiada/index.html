@@ -198,6 +198,8 @@
   </div>
 </div>
 
+<script src="../../ranking-config.js?v=29"></script>
+<script src="../../rede.js?v=29"></script>
 <script>
 // © 2026 Fliperama. Jogo original.
 const $ = id => document.getElementById(id);
@@ -586,7 +588,7 @@ function hud() {
   v.forEach(([l, x], i) => { $('h-l' + (i + 1)).textContent = l; $('h-' + (i + 1)).textContent = x; });
 }
 
-// ---------- Online (WebRTC via PeerJS, sem servidor próprio) ----------
+// ---------- Online (conexão em ../../rede.js) ----------
 // Cada aparelho mede os próprios cliques, então o atraso da internet não muda o resultado.
 // O dono da sala só junta os placares. Tudo o que chega pela rede é conferido antes de usar.
 const NV = 1, MAXP = 8, PRE = 'fliperama-mira-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -597,55 +599,34 @@ const okVal = (m, v) => Number.isFinite(v) && v >= 0 && v <= VMAX[m];
 const okMode = m => typeof m === 'string' && Object.hasOwn(MODES, m);
 const okId = i => Number.isInteger(i) && i >= 0 && i < MAXP;
 const fmtV = (m, v) => v == null ? '—' : MODES[m].fmt(m === 'rastreio' ? String(v).replace('.', ',') : v);
-function loadPeer() {
-  if (window.Peer) return Promise.resolve();
-  return new Promise((ok, no) => {
-    const el = document.createElement('script');
-    el.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-    el.integrity = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'; el.crossOrigin = 'anonymous';
-    el.onload = ok; el.onerror = () => { el.remove(); no(); };
-    document.head.appendChild(el);
-  });
-}
 function send(c, m) { try { if (c && c.open) c.send(m); } catch (e) {} }
 function cast(m) { if (NET && NET.host) for (const p of NET.players) send(p.conn, m); }
 function leaveNet(why) {
-  const n = NET; NET = null; duel = null; netTry++;
+  const n = NET; NET = null; duel = null;
   $('board').textContent = '';
-  if (n) { clearTimeout(n.tmo); clearInterval(n.iv); try { n.peer.destroy(); } catch (e) {} }
+  if (n) { clearTimeout(n.tmo); clearInterval(n.iv); if (n.link) n.link.close(); }
   if (why) { G = null; state = 'net'; exitLock(); show('net'); busy(false, why); }
 }
 addEventListener('pagehide', () => leaveNet());
-let netTry = 0;
 function busy(on, txt) { $('n-cria').disabled = $('n-entra').disabled = on; $('n-err').textContent = txt || ''; }
 function myName() { const n = cleanName($('n-nome').value); S.set('apelido', n); return n; }
-async function openPeer(id, ready) {
-  leaveNet(); const my = netTry;
-  busy(true, 'Conectando...');
-  try { await loadPeer(); } catch (e) { if (my === netTry) busy(false, 'Sem internet ou conexão bloqueada.'); return; }
-  if (my !== netTry) return; // a pessoa saiu da tela
-  const peer = id ? new Peer(id) : new Peer();
-  const n = NET = { peer, host: !!id, ok: false, players: [], mode: 'rajada', me: 0, code: '', round: null, rid: 0, seen: performance.now() };
-  n.tmo = setTimeout(() => { if (NET === n) leaveNet('Não conectou. Confira o código e a internet.'); }, 18000);
-  peer.on('open', () => { if (NET === n) ready(n); });
-  peer.on('disconnected', () => { if (NET === n && !peer.destroyed) setTimeout(() => { if (NET === n && peer.disconnected && !peer.destroyed) peer.reconnect(); }, 1500); });
-  peer.on('error', e => {
-    if (NET !== n || n.ok) return;
-    if (e.type === 'unavailable-id') return createRoom();
-    leaveNet(e.type === 'peer-unavailable' ? 'Sala não encontrada. Confira o código.' : 'Não foi possível conectar. Tente de novo.');
-  });
+function newNet(host, code) {
+  leaveNet(); busy(true, 'Conectando...');
+  return NET = { host, code, link: null, conn: null, ok: false, players: [], mode: 'rajada', me: 0, round: null, rid: 0, seen: performance.now() };
 }
+const WHY = { sala: 'Sala não encontrada. Confira o código e se o dono está com a sala aberta.', rede: 'Não conectou nem pelo caminho reserva. Confira a internet e tente de novo.' };
 function createRoom() {
   const nome = myName();
   const code = Array.from(crypto.getRandomValues(new Uint32Array(5)), v => ABC[v % ABC.length]).join('');
-  openPeer(PRE + code, n => {
-    if (n.ok) return; // só voltou a falar com o servidor de salas
-    clearTimeout(n.tmo); n.ok = true; n.code = code;
+  const n = newNet(true, code);
+  n.link = Rede.host(PRE + code, { ready() {
+    if (NET !== n) return;
+    n.ok = true;
     n.players = [{ id: 0, nome, wins: 0, conn: null }];
-    n.peer.on('connection', c => hostConn(n, c));
     n.iv = setInterval(() => hostTick(n), 300);
     busy(false); goLobby();
-  });
+  }, conn(c) { if (NET === n && n.ok) hostConn(n, c); else c.close(); },
+  fail(why) { if (NET === n) { if (why === 'ocupado') createRoom(); else leaveNet(WHY.rede); } } });
 }
 function hostConn(n, c) {
   let pl = null;
@@ -719,28 +700,35 @@ function hostTick(n) {
   }
   const list = order(R.mode, R.list).map(r => [r.id, r.nome, r.v, r.fim, !!r.win]);
   const m = { t: 'q', mode: R.mode, rid: n.rid, over, list };
-  cast(m); onBoard(m);
+  const key = JSON.stringify(m);
+  if (key !== n.lastBoard) { n.lastBoard = key; cast(m); onBoard(m); }
   if (over) roomChanged();
 }
 function joinRoom() {
   const nome = myName(), code = $('n-cod').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length !== 5) { $('n-err').textContent = 'O código tem 5 letras ou números.'; return; }
-  openPeer(null, n => {
-    if (n.conn) return;
-    n.code = code;
-    const c = n.conn = n.peer.connect(PRE + code, { reliable: true, serialization: 'json' });
-    c.on('open', () => send(c, { t: 'oi', v: NV, nome }));
-    c.on('data', m => { if (NET === n && m && typeof m === 'object') clientMsg(n, m); });
-    c.on('close', () => { if (NET === n) leaveNet('A sala foi fechada ou a conexão caiu.'); });
-    let tick = performance.now();
-    n.iv = setInterval(() => {
-      const now = performance.now();
-      if (now - tick > 5000) n.seen = now;
-      tick = now;
-      if (n.ok && now - n.seen > 20000) return leaveNet('A conexão com a sala caiu.');
-      if (duel && G && !G.done) send(c, { t: 'v', rid: duel.rid, v: liveVal() });
-      else if (now - (n.ping || 0) > 2000) { n.ping = now; send(c, { t: 'p' }); }
-    }, 300);
+  const n = newNet(false, code);
+  n.link = Rede.join(PRE + code, {
+    status(t) { if (NET === n) busy(true, t); },
+    fail(why) { if (NET === n) leaveNet(WHY[why]); },
+    conn(c) {
+      if (NET !== n) return c.close();
+      n.conn = c;
+      n.tmo = setTimeout(() => { if (NET === n && !n.ok) leaveNet(WHY.rede); }, 8000);
+      c.on('data', m => { if (NET === n && m && typeof m === 'object') clientMsg(n, m); });
+      c.on('close', () => { if (NET === n) leaveNet('A sala foi fechada ou a conexão caiu.'); });
+      let tick = performance.now(), lastV = null, sentV = 0;
+      n.iv = setInterval(() => {
+        const now = performance.now();
+        if (now - tick > 5000) n.seen = now;
+        tick = now;
+        if (n.ok && now - n.seen > 20000) return leaveNet('A conexão com a sala caiu.');
+        const v = duel && G && !G.done ? duel.rid + ':' + liveVal() : null;
+        if (v && v !== lastV) { lastV = v; sentV = now; send(c, { t: 'v', rid: duel.rid, v: liveVal() }); }
+        else if (now - Math.max(sentV, n.ping || 0) > 2000) { n.ping = now; send(c, { t: 'p' }); }
+      }, 300);
+      send(c, { t: 'oi', v: NV, nome });
+    }
   });
 }
 function clientMsg(n, m) {
